@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gabarits – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="index.html"><img src="assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="laboratoires.html">Laboratoires</a><a href="evaluations.html">Évaluations</a><a href="gabarits.html" aria-current="page">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e2"><h1>Gabarits</h1><p class="lead">Des points de départ à copier dans vos projets.</p><section id="vue-de-base"><h2><span class="n">0</span>Vue de base</h2>
+<div class="notion"><p>Le squelette de la plupart des écrans : un état, un contenu et un aperçu.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+
+<span class="kw">struct</span> <span class="ty">NouvelEcran</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> texte = <span class="st">""</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">NavigationStack</span> {
+            <span class="ty">Form</span> {
+                <span class="ty">TextField</span>(<span class="st">"Saisie"</span>, <span class="nm">text</span>: $texte)
+            }
+            .<span class="fn">navigationTitle</span>(<span class="st">"Titre"</span>)
+        }
+    }
+}
+
+<span class="at">#Preview</span> {
+    <span class="ty">NouvelEcran</span>()
+}</code></pre></div>
+</section>
+<section id="etat-partage-entre-les-ecrans"><h2><span class="n">1</span>État partagé entre les écrans</h2>
+<div class="notion"><p>Une classe observable placée dans l'environnement évite de transmettre la même donnée de vue en vue.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+
+<span class="at">@Observable</span>
+<span class="kw">final</span> <span class="kw">class</span> <span class="ty">Favoris</span> {
+    <span class="kw">private</span>(<span class="kw">set</span>) <span class="kw">var</span> <span class="nm">ids</span>: <span class="ty">Set</span>&lt;<span class="ty">Int</span>&gt; = []
+
+    <span class="kw">func</span> <span class="fn">contient</span>(_ <span class="nm">id</span>: <span class="ty">Int</span>) -&gt; <span class="ty">Bool</span> {
+        ids.<span class="fn">contains</span>(id)
+    }
+
+    <span class="kw">func</span> <span class="fn">basculer</span>(_ <span class="nm">id</span>: <span class="ty">Int</span>) {
+        <span class="kw">if</span> ids.<span class="fn">contains</span>(id) {
+            ids.<span class="fn">remove</span>(id)
+        } <span class="kw">else</span> {
+            ids.<span class="fn">insert</span>(id)
+        }
+    }
+}
+
+<span class="at">@main</span>
+<span class="kw">struct</span> <span class="ty">GuideApp</span>: <span class="ty">App</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> favoris = <span class="ty">Favoris</span>()
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">Scene</span> {
+        <span class="ty">WindowGroup</span> {
+            <span class="ty">BoutonFavori</span>(<span class="nm">id</span>: <span class="nb">1</span>)
+                .<span class="fn">environment</span>(favoris)
+        }
+    }
+}
+
+<span class="kw">struct</span> <span class="ty">BoutonFavori</span>: <span class="ty">View</span> {
+    <span class="at">@Environment</span>(<span class="ty">Favoris</span>.<span class="fn">self</span>) <span class="kw">private</span> <span class="kw">var</span> favoris
+    <span class="kw">let</span> <span class="nm">id</span>: <span class="ty">Int</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Button</span>(<span class="st">"Favori"</span>, <span class="nm">systemImage</span>: favoris.<span class="fn">contient</span>(id) ? <span class="st">"star.fill"</span> : <span class="st">"star"</span>) {
+            favoris.<span class="fn">basculer</span>(id)
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="formulaire-avec-validation"><h2><span class="n">2</span>Formulaire avec validation</h2>
+<div class="notion"><p>La validation est une simple valeur calculée. Le bouton s'active dès que le formulaire est complet.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+
+<span class="kw">struct</span> <span class="ty">Inscription</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> nom = <span class="st">""</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> courriel = <span class="st">""</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> confirmation = <span class="nb">false</span>
+
+    <span class="kw">private</span> <span class="kw">var</span> <span class="nm">estValide</span>: <span class="ty">Bool</span> {
+        !nom.<span class="fn">trimmingCharacters</span>(<span class="kw">in</span>: .<span class="fn">whitespaces</span>).<span class="fn">isEmpty</span> &amp;&amp; courriel.<span class="fn">contains</span>(<span class="st">"@"</span>)
+    }
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Form</span> {
+            <span class="ty">Section</span>(<span class="st">"Identité"</span>) {
+                <span class="ty">TextField</span>(<span class="st">"Nom"</span>, <span class="nm">text</span>: $nom)
+                <span class="ty">TextField</span>(<span class="st">"Courriel"</span>, <span class="nm">text</span>: $courriel)
+                    .<span class="fn">keyboardType</span>(.<span class="fn">emailAddress</span>)
+                    .<span class="fn">textInputAutocapitalization</span>(.<span class="fn">never</span>)
+            }
+            <span class="ty">Button</span>(<span class="st">"Envoyer"</span>) { confirmation = <span class="nb">true</span> }
+                .<span class="fn">disabled</span>(!estValide)
+        }
+        .<span class="fn">alert</span>(<span class="st">"Merci, \(nom)!"</span>, <span class="nm">isPresented</span>: $confirmation) {
+            <span class="ty">Button</span>(<span class="st">"OK"</span>) { }
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="chargement-asynchrone"><h2><span class="n">3</span>Chargement asynchrone</h2>
+<div class="notion"><p>Trois états couvrent presque tous les chargements : en cours, réussi et en erreur. L'énumération empêche d'en afficher deux à la fois.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+
+<span class="kw">struct</span> <span class="ty">Article</span>: <span class="ty">Codable</span>, <span class="ty">Identifiable</span> {
+    <span class="kw">let</span> <span class="nm">id</span>: <span class="ty">Int</span>
+    <span class="kw">let</span> <span class="nm">titre</span>: <span class="ty">String</span>
+}
+
+<span class="kw">struct</span> <span class="ty">ArticlesView</span>: <span class="ty">View</span> {
+    <span class="kw">enum</span> <span class="ty">Etat</span> {
+        <span class="kw">case</span> chargement
+        <span class="kw">case</span> <span class="fn">reussite</span>([<span class="ty">Article</span>])
+        <span class="kw">case</span> <span class="fn">erreur</span>(<span class="ty">String</span>)
+    }
+
+    <span class="kw">let</span> <span class="nm">url</span>: <span class="ty">URL</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> etat = <span class="ty">Etat</span>.<span class="fn">chargement</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Group</span> {
+            <span class="kw">switch</span> etat {
+            <span class="kw">case</span> .<span class="fn">chargement</span>:
+                <span class="ty">ProgressView</span>(<span class="st">"Chargement…"</span>)
+            <span class="kw">case</span> .<span class="fn">reussite</span>(<span class="kw">let</span> articles):
+                <span class="ty">List</span>(articles) { <span class="ty">Text</span>($<span class="nb">0</span>.<span class="fn">titre</span>) }
+            <span class="kw">case</span> .<span class="fn">erreur</span>(<span class="kw">let</span> message):
+                <span class="ty">ContentUnavailableView</span>(
+                    <span class="st">"Erreur"</span>,
+                    <span class="nm">systemImage</span>: <span class="st">"wifi.slash"</span>,
+                    <span class="nm">description</span>: <span class="ty">Text</span>(message)
+                )
+            }
+        }
+        .<span class="fn">task</span> { <span class="kw">await</span> <span class="fn">charger</span>() }
+    }
+
+    <span class="kw">private</span> <span class="kw">func</span> <span class="fn">charger</span>() <span class="kw">async</span> {
+        <span class="kw">do</span> {
+            <span class="kw">let</span> (donnees, _) = <span class="kw">try</span> <span class="kw">await</span> <span class="ty">URLSession</span>.<span class="fn">shared</span>.<span class="fn">data</span>(<span class="nm">from</span>: url)
+            etat = .<span class="fn">reussite</span>(<span class="kw">try</span> <span class="ty">JSONDecoder</span>().<span class="fn">decode</span>([<span class="ty">Article</span>].<span class="fn">self</span>, <span class="nm">from</span>: donnees))
+        } <span class="kw">catch</span> {
+            etat = .<span class="fn">erreur</span>(error.<span class="fn">localizedDescription</span>)
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="fichier-gitignore-pour-xcode"><h2><span class="n">4</span>Fichier .gitignore pour Xcode</h2>
+<div class="notion"><p>Certains fichiers sont propres à votre Mac. Les exclure garde le dépôt léger et évite des conflits inutiles. Créez ce fichier à la racine du projet.</p></div>
+<div class="code"><div class="code-h"><span>Markdown</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code>.DS_Store
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate</code></pre></div>
+</section>
+<section id="fichier-readme-pour-une-remise"><h2><span class="n">5</span>Fichier README pour une remise</h2>
+<div class="notion"><p>La personne qui corrige doit pouvoir ouvrir et lancer votre projet sans vous poser de question.</p></div>
+<div class="code"><div class="code-h"><span>Markdown</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code># Nom de l'application
+
+**Auteur :** votre nom
+**Laboratoire :** numéro et titre
+**Version de Xcode :** par exemple 27.1
+**Version minimale d'iOS :** par exemple 26.0
+
+## Description
+Deux ou trois phrases sur ce que fait l'application.
+
+## Lancer le projet
+1. Ouvrir le fichier .xcodeproj.
+2. Choisir un simulateur.
+3. Appuyer sur Commande + R.
+
+## Fonctionnalités réalisées
+- [ ] Première fonctionnalité
+- [ ] Deuxième fonctionnalité
+
+## Difficultés et sources
+Ce qui a posé problème et les références consultées.</code></pre></div>
+</section></article>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Sur cette page</p><ul><li><a href="#vue-de-base">Vue de base</a></li><li><a href="#etat-partage-entre-les-ecrans">État partagé entre les écrans</a></li><li><a href="#formulaire-avec-validation">Formulaire avec validation</a></li><li><a href="#chargement-asynchrone">Chargement asynchrone</a></li><li><a href="#fichier-gitignore-pour-xcode">Fichier .gitignore pour Xcode</a></li><li><a href="#fichier-readme-pour-une-remise">Fichier README pour une remise</a></li></ul></aside>
+</div>
+<script src="assets/recherche.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

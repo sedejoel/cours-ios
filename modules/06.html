@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scènes et mises en page – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06" aria-current="page"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e2"><div class="mh e2"><span class="big" aria-hidden="true">6</span><div><p class="crumb">Étape 2, module 6</p><h1>Scènes et mises en page</h1><p class="lead">Assembler des piles, des grilles et des espacements, puis adapter l'écran à l'appareil et à son orientation.</p><ul class="pills"><li>VStack</li><li>Grid</li><li>Adaptation</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>organiser une scène avec des piles et des grilles;</li><li>contrôler l'espacement et l'alignement;</li><li>adapter la mise en page à la largeur disponible;</li><li>vérifier le résultat sur plusieurs appareils.</li></ul>
+</section>
+<section id="les-trois-piles"><h2><span class="n">1</span>Les trois piles</h2>
+<div class="notion"><p>Toute interface se construit avec trois gestes : empiler de haut en bas, aligner de gauche à droite ou superposer. Ce sont <code>VStack</code>, <code>HStack</code> et <code>ZStack</code>.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">FicheProduit</span>: <span class="ty">View</span> {
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">HStack</span>(<span class="nm">spacing</span>: <span class="nb">16</span>) {
+            <span class="ty">ZStack</span> {
+                <span class="ty">RoundedRectangle</span>(<span class="nm">cornerRadius</span>: <span class="nb">12</span>)
+                    .<span class="fn">fill</span>(.<span class="fn">orange</span>.<span class="fn">opacity</span>(<span class="nb">0.2</span>))
+                <span class="ty">Image</span>(<span class="nm">systemName</span>: <span class="st">"carrot.fill"</span>)
+                    .<span class="fn">foregroundStyle</span>(.<span class="fn">orange</span>)
+            }
+            .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">60</span>, <span class="nm">height</span>: <span class="nb">60</span>)
+
+            <span class="ty">VStack</span>(<span class="nm">alignment</span>: .<span class="fn">leading</span>, <span class="nm">spacing</span>: <span class="nb">4</span>) {
+                <span class="ty">Text</span>(<span class="st">"Carottes 2 lb"</span>).<span class="fn">font</span>(.<span class="fn">headline</span>)
+                <span class="ty">Text</span>(<span class="st">"Metro, Ottawa"</span>).<span class="fn">foregroundStyle</span>(.<span class="fn">secondary</span>)
+            }
+
+            <span class="ty">Spacer</span>()
+
+            <span class="ty">Text</span>(<span class="st">"2,99 $"</span>).<span class="fn">bold</span>()
+        }
+        .<span class="fn">padding</span>()
+    }
+}</code></pre></div>
+<figure class="phone"><div class="screen"><div class="p-row" style="margin:auto 0;border:0"><span class="p-tile">🥕</span><span><b>Carottes 2 lb</b><br><small>Metro, Ottawa</small></span><b class="p-end">2,99 $</b></div></div><figcaption>Résultat attendu (illustration)</figcaption></figure>
+<div class="tw" tabindex="0"><table><thead><tr><th>Conteneur</th><th>Direction</th><th>Alignement</th></tr></thead><tbody><tr><td><code>VStack</code></td><td>Verticale</td><td><code>.leading</code>, <code>.center</code>, <code>.trailing</code></td></tr><tr><td><code>HStack</code></td><td>Horizontale</td><td><code>.top</code>, <code>.center</code>, <code>.bottom</code></td></tr><tr><td><code>ZStack</code></td><td>Superposition</td><td><code>.topLeading</code>, <code>.center</code>, <code>.bottomTrailing</code></td></tr></tbody></table></div>
+</section>
+<section id="espace-et-dimensions"><h2><span class="n">2</span>Espace et dimensions</h2>
+<div class="notion"><p><code>Spacer</code> agit comme un ressort : il pousse ses voisins et prend toute la place libre. <code>maxWidth: .infinity</code> dit plutôt à une vue de s'étirer elle-même.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="ty">VStack</span> {
+    <span class="ty">Text</span>(<span class="st">"Haut de l'écran"</span>)
+    <span class="ty">Spacer</span>()
+    <span class="ty">Button</span> {
+        <span class="fn">print</span>(<span class="st">"Commander"</span>)
+    } <span class="nm">label</span>: {
+        <span class="ty">Text</span>(<span class="st">"Commander"</span>)
+            .<span class="fn">frame</span>(<span class="nm">maxWidth</span>: .<span class="fn">infinity</span>)
+    }
+    .<span class="fn">buttonStyle</span>(.<span class="fn">borderedProminent</span>)
+}
+.<span class="fn">padding</span>(.<span class="fn">horizontal</span>, <span class="nb">20</span>)</code></pre></div>
+<div class="note warn"><strong>Attention.</strong> Une dimension fixe comme <code>.frame(width: 390)</code> convient à un seul modèle d'iPhone. Gardez-la pour les icônes et les vignettes.</div>
+</section>
+<section id="grilles"><h2><span class="n">3</span>Grilles</h2>
+<div class="notion"><p>Une grille adaptative ressemble à une étagère qui ajoute des colonnes quand le mur s'élargit. On donne la largeur minimale d'une case, et SwiftUI calcule le reste.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">GrilleVilles</span>: <span class="ty">View</span> {
+    <span class="kw">let</span> villes = [<span class="st">"Ottawa"</span>, <span class="st">"Montréal"</span>, <span class="st">"Toronto"</span>, <span class="st">"Vancouver"</span>, <span class="st">"Halifax"</span>, <span class="st">"Calgary"</span>]
+    <span class="kw">let</span> colonnes = [<span class="ty">GridItem</span>(.<span class="fn">adaptive</span>(<span class="nm">minimum</span>: <span class="nb">140</span>), <span class="nm">spacing</span>: <span class="nb">12</span>)]
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">ScrollView</span> {
+            <span class="ty">LazyVGrid</span>(<span class="nm">columns</span>: colonnes, <span class="nm">spacing</span>: <span class="nb">12</span>) {
+                <span class="ty">ForEach</span>(villes, <span class="nm">id</span>: \.<span class="fn">self</span>) { ville <span class="kw">in</span>
+                    <span class="ty">Text</span>(ville)
+                        .<span class="fn">frame</span>(<span class="nm">maxWidth</span>: .<span class="fn">infinity</span>, <span class="nm">minHeight</span>: <span class="nb">90</span>)
+                        .<span class="fn">background</span>(.<span class="fn">blue</span>.<span class="fn">opacity</span>(<span class="nb">0.15</span>), <span class="kw">in</span>: .<span class="fn">rect</span>(<span class="nm">cornerRadius</span>: <span class="nb">12</span>))
+                }
+            }
+            .<span class="fn">padding</span>()
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="s-adapter-a-l-appareil"><h2><span class="n">4</span>S'adapter à l'appareil</h2>
+<div class="notion"><p>Un iPhone en mode portrait est « compact » en largeur; un iPad est généralement « régulier ». On réagit à cette catégorie plutôt qu'au modèle exact, car Apple en ajoute chaque année.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">ProfilView</span>: <span class="ty">View</span> {
+    <span class="at">@Environment</span>(\.<span class="fn">horizontalSizeClass</span>) <span class="kw">private</span> <span class="kw">var</span> largeur
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="kw">let</span> disposition = largeur == .<span class="fn">compact</span>
+            ? <span class="ty">AnyLayout</span>(<span class="ty">VStackLayout</span>(<span class="nm">spacing</span>: <span class="nb">16</span>))
+            : <span class="ty">AnyLayout</span>(<span class="ty">HStackLayout</span>(<span class="nm">spacing</span>: <span class="nb">32</span>))
+
+        disposition {
+            <span class="ty">Image</span>(<span class="nm">systemName</span>: <span class="st">"person.crop.circle.fill"</span>)
+                .<span class="fn">font</span>(.<span class="fn">system</span>(<span class="nm">size</span>: <span class="nb">80</span>))
+            <span class="ty">VStack</span>(<span class="nm">alignment</span>: .<span class="fn">leading</span>) {
+                <span class="ty">Text</span>(<span class="st">"Clara Dubois"</span>).<span class="fn">font</span>(.<span class="fn">title</span>)
+                <span class="ty">Text</span>(<span class="st">"Toronto, ON"</span>).<span class="fn">foregroundStyle</span>(.<span class="fn">secondary</span>)
+            }
+        }
+        .<span class="fn">padding</span>()
+    }
+}</code></pre></div>
+<h3>Laisser SwiftUI choisir</h3>
+<div class="notion"><p><code>ViewThatFits</code> essaie chaque version dans l'ordre et garde la première qui entre dans l'espace disponible. C'est très pratique avec les grandes tailles de texte.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="ty">ViewThatFits</span> {
+    <span class="ty">HStack</span> {
+        <span class="ty">Button</span>(<span class="st">"Ajouter au panier"</span>) { }
+        <span class="ty">Button</span>(<span class="st">"Voir les détails"</span>) { }
+    }
+    <span class="ty">VStack</span> {
+        <span class="ty">Button</span>(<span class="st">"Ajouter au panier"</span>) { }
+        <span class="ty">Button</span>(<span class="st">"Voir les détails"</span>) { }
+    }
+}
+.<span class="fn">buttonStyle</span>(.<span class="fn">bordered</span>)</code></pre></div>
+</section>
+<section id="verifier-plusieurs-configurations"><h2><span class="n">5</span>Vérifier plusieurs configurations</h2>
+<div class="notion"><p>Un écran réussi sur votre appareil peut être brisé sur un autre. Les aperçus multiples révèlent le problème en quelques secondes.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="at">#Preview</span>(<span class="st">"Portrait"</span>) {
+    <span class="ty">ProfilView</span>()
+}
+
+<span class="at">#Preview</span>(<span class="st">"Paysage"</span>, <span class="nm">traits</span>: .<span class="fn">landscapeLeft</span>) {
+    <span class="ty">ProfilView</span>()
+}
+
+<span class="at">#Preview</span>(<span class="st">"Grand texte et mode sombre"</span>) {
+    <span class="ty">ProfilView</span>()
+        .<span class="fn">environment</span>(\.<span class="fn">dynamicTypeSize</span>, .<span class="fn">accessibility2</span>)
+        .<span class="fn">preferredColorScheme</span>(.<span class="fn">dark</span>)
+}</code></pre></div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">6</span>Laboratoire : la fiche recette</h2>
+<ol class="steps"><li><div>Affichez une grande image (icône SF Symbols), un titre, un temps de préparation et une liste d'ingrédients.</div></li><li><div>En largeur compacte, placez l'image au-dessus du texte. En largeur régulière, placez-la à côté.</div></li><li><div>Ajoutez une grille adaptative de six vignettes « Recettes semblables ».</div></li><li><div>Créez trois aperçus : portrait, paysage et très grand texte.</div></li><li><div>Testez sur un petit iPhone et sur un iPad.</div></li></ol>
+<p><strong>Critères de réussite :</strong> aucun texte coupé dans les trois aperçus et aucune largeur fixe, sauf pour les icônes.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">7</span>Vérifiez votre compréhension</h2>
+<details><summary>Comment placer un badge dans le coin d'une image?</summary><p>Avec un <code>ZStack(alignment: .topTrailing)</code>, ou avec le modificateur <code>.overlay(alignment: .topTrailing)</code>.</p></details>
+<details><summary>Quelle est la différence entre <code>Spacer()</code> et <code>.padding()</code>?</summary><p><code>Spacer</code> prend tout l'espace libre d'une pile. <code>padding</code> ajoute une marge précise autour d'une vue.</p></details>
+<details><summary>Pourquoi ne pas tester le modèle de l'iPhone dans le code?</summary><p>Parce que la liste change sans cesse et que la largeur varie aussi avec l'orientation et le multitâche.</p></details>
+</section><div class="done e2"><div><strong>Évaluation formative n° 2 : SwiftUI</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="06" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="05.html"><small>Précédent</small>SwiftUI ou Interface Builder</a><a class="nx" href="07.html"><small>Suivant</small>Les listes</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#les-trois-piles">Les trois piles</a></li><li><a href="#espace-et-dimensions">Espace et dimensions</a></li><li><a href="#grilles">Grilles</a></li><li><a href="#s-adapter-a-l-appareil">S'adapter à l'appareil</a></li><li><a href="#verifier-plusieurs-configurations">Vérifier plusieurs configurations</a></li><li><a href="#laboratoire">Laboratoire : la fiche recette</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

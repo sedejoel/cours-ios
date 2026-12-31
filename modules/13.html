@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartes et géolocalisation – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13" aria-current="page"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e3"><div class="mh e3"><span class="big" aria-hidden="true">13</span><div><p class="crumb">Étape 3, module 13</p><h1>Cartes et géolocalisation</h1><p class="lead">Afficher une carte annotée, convertir une adresse en coordonnées, situer l'appareil et trouver des services à proximité.</p><ul class="pills"><li>MapKit</li><li>Core Location</li><li>Géocodage</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>afficher une carte et y placer des repères;</li><li>intégrer <code>MKMapView</code> dans SwiftUI;</li><li>convertir une adresse en coordonnées, et l'inverse;</li><li>obtenir la position de l'appareil avec permission;</li><li>chercher des services dans une région.</li></ul>
+</section>
+<section id="deux-outils-complementaires"><h2><span class="n">1</span>Deux outils complémentaires</h2>
+<div class="notion"><p>Core Location répond à « où suis-je? » et MapKit répond à « montre-moi ». Le premier fournit des coordonnées, le second les dessine.</p></div>
+<div class="tw" tabindex="0"><table><thead><tr><th>Outil</th><th>Rôle</th></tr></thead><tbody><tr><td><code>CLLocationCoordinate2D</code></td><td>Une latitude et une longitude</td></tr><tr><td><code>Map</code></td><td>Carte SwiftUI</td></tr><tr><td><code>MKMapView</code></td><td>Carte UIKit</td></tr><tr><td><code>MKGeocodingRequest</code></td><td>Adresse vers coordonnées</td></tr><tr><td><code>MKReverseGeocodingRequest</code></td><td>Coordonnées vers adresse</td></tr><tr><td><code>MKLocalSearch</code></td><td>Recherche de lieux et de services</td></tr></tbody></table></div>
+</section>
+<section id="afficher-une-carte"><h2><span class="n">2</span>Afficher une carte</h2>
+<div class="notion"><p>Une carte a besoin de deux choses : un centre et une étendue, comme le zoom d'un appareil photo. Le repère se décrit ensuite comme n'importe quelle vue.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+<span class="kw">import</span> <span class="ty">MapKit</span>
+
+<span class="kw">extension</span> <span class="ty">CLLocationCoordinate2D</span> {
+    <span class="kw">static</span> <span class="kw">let</span> parlement = <span class="ty">CLLocationCoordinate2D</span>(<span class="nm">latitude</span>: <span class="nb">45.4236</span>, <span class="nm">longitude</span>: -<span class="nb">75.7009</span>)
+}
+
+<span class="kw">struct</span> <span class="ty">CarteOttawa</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> camera = <span class="ty">MapCameraPosition</span>.<span class="fn">region</span>(
+        <span class="ty">MKCoordinateRegion</span>(
+            <span class="nm">center</span>: .<span class="fn">parlement</span>,
+            <span class="nm">span</span>: <span class="ty">MKCoordinateSpan</span>(<span class="nm">latitudeDelta</span>: <span class="nb">0.03</span>, <span class="nm">longitudeDelta</span>: <span class="nb">0.03</span>)
+        )
+    )
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Map</span>(<span class="nm">position</span>: $camera) {
+            <span class="ty">Marker</span>(<span class="st">"Colline du Parlement"</span>, <span class="nm">systemImage</span>: <span class="st">"building.columns"</span>, <span class="nm">coordinate</span>: .<span class="fn">parlement</span>)
+                .<span class="fn">tint</span>(.<span class="fn">red</span>)
+        }
+        .<span class="fn">mapControls</span> {
+            <span class="ty">MapCompass</span>()
+            <span class="ty">MapScaleView</span>()
+        }
+    }
+}</code></pre></div>
+<figure class="phone"><div class="screen"><svg viewBox="0 0 200 300" class="p-svg" role="img" aria-label="Carte avec un repère sur la colline du Parlement"><rect width="200" height="300" fill="#dfe9d8"/><path d="M0 60Q80 90 110 40T200 20V0H0z" fill="#a9cfe8"/><g stroke="#fff" stroke-width="7" fill="none"><path d="M0 170L200 110M40 300L90 90M130 300L170 60M0 250L200 200"/></g><circle cx="105" cy="138" r="16" fill="#e5383b"/><path d="M97 150L105 168L113 150z" fill="#e5383b"/><text x="105" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="#222">Colline du Parlement</text></svg></div><figcaption>Résultat attendu (illustration)</figcaption></figure>
+</section>
+<section id="mkmapview-et-mkpointannotation"><h2><span class="n">3</span>MKMapView et MKPointAnnotation</h2>
+<div class="notion"><p><code>MKMapView</code> appartient à UIKit. Pour l'utiliser en SwiftUI, on construit un adaptateur, comme une fiche de voyage qui permet de brancher un appareil étranger.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+<span class="kw">import</span> <span class="ty">MapKit</span>
+
+<span class="kw">struct</span> <span class="ty">Lieu</span>: <span class="ty">Identifiable</span> {
+    <span class="kw">let</span> id = <span class="ty">UUID</span>()
+    <span class="kw">let</span> <span class="nm">nom</span>: <span class="ty">String</span>
+    <span class="kw">let</span> <span class="nm">detail</span>: <span class="ty">String</span>
+    <span class="kw">let</span> <span class="nm">coordonnees</span>: <span class="ty">CLLocationCoordinate2D</span>
+}
+
+<span class="kw">struct</span> <span class="ty">CarteUIKit</span>: <span class="ty">UIViewRepresentable</span> {
+    <span class="kw">let</span> <span class="nm">lieux</span>: [<span class="ty">Lieu</span>]
+
+    <span class="kw">func</span> <span class="fn">makeUIView</span>(<span class="nm">context</span>: <span class="ty">Context</span>) -&gt; <span class="ty">MKMapView</span> {
+        <span class="ty">MKMapView</span>()
+    }
+
+    <span class="kw">func</span> <span class="fn">updateUIView</span>(_ <span class="nm">carte</span>: <span class="ty">MKMapView</span>, <span class="nm">context</span>: <span class="ty">Context</span>) {
+        carte.<span class="fn">removeAnnotations</span>(carte.<span class="fn">annotations</span>)
+
+        <span class="kw">let</span> annotations = lieux.<span class="fn">map</span> { lieu <span class="kw">in</span>
+            <span class="kw">let</span> annotation = <span class="ty">MKPointAnnotation</span>()
+            annotation.<span class="fn">title</span> = lieu.<span class="fn">nom</span>
+            annotation.<span class="fn">subtitle</span> = lieu.<span class="fn">detail</span>
+            annotation.<span class="fn">coordinate</span> = lieu.<span class="fn">coordonnees</span>
+            <span class="kw">return</span> annotation
+        }
+        carte.<span class="fn">showAnnotations</span>(annotations, <span class="nm">animated</span>: <span class="nb">true</span>)
+    }
+}</code></pre></div>
+<div class="note tip"><strong>Conseil.</strong> Pour un nouveau projet, commencez par <code>Map</code>. Passez à <code>MKMapView</code> si vous avez besoin d'une fonction absente de la version SwiftUI.</div>
+</section>
+<section id="geocoder-une-adresse"><h2><span class="n">4</span>Géocoder une adresse</h2>
+<div class="notion"><p>Le géocodage est un bottin : on lui donne une adresse, il répond par des coordonnées. La réponse vient d'Internet, elle peut donc tarder ou échouer. D'où <code>async</code> et <code>try</code>.</p></div>
+<div class="note warn"><strong>Attention.</strong> <code>CLGeocoder</code>, présent dans beaucoup de tutoriels, est déprécié depuis iOS 26. Le code ci-dessous utilise son remplaçant dans MapKit et demande iOS 26 ou plus récent.</div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">MapKit</span>
+
+<span class="kw">enum</span> <span class="ty">ErreurGeocodage</span>: <span class="ty">LocalizedError</span> {
+    <span class="kw">case</span> adresseInvalide
+    <span class="kw">case</span> aucunResultat
+
+    <span class="kw">var</span> <span class="nm">errorDescription</span>: <span class="ty">String</span>? {
+        <span class="kw">switch</span> <span class="kw">self</span> {
+        <span class="kw">case</span> .<span class="fn">adresseInvalide</span>: <span class="st">"Cette adresse n'est pas valide."</span>
+        <span class="kw">case</span> .<span class="fn">aucunResultat</span>: <span class="st">"Aucun lieu ne correspond."</span>
+        }
+    }
+}
+
+<span class="kw">func</span> <span class="fn">geocoder</span>(_ <span class="nm">adresse</span>: <span class="ty">String</span>) <span class="kw">async</span> <span class="kw">throws</span> -&gt; <span class="ty">MKMapItem</span> {
+    <span class="kw">guard</span> <span class="kw">let</span> requete = <span class="ty">MKGeocodingRequest</span>(<span class="nm">addressString</span>: adresse) <span class="kw">else</span> {
+        <span class="kw">throw</span> <span class="ty">ErreurGeocodage</span>.<span class="fn">adresseInvalide</span>
+    }
+    <span class="kw">guard</span> <span class="kw">let</span> resultat = <span class="kw">try</span> <span class="kw">await</span> requete.<span class="fn">mapItems</span>.<span class="fn">first</span> <span class="kw">else</span> {
+        <span class="kw">throw</span> <span class="ty">ErreurGeocodage</span>.<span class="fn">aucunResultat</span>
+    }
+    <span class="kw">return</span> resultat
+}</code></pre></div>
+<h3>Géocodage inverse</h3>
+<div class="notion"><p>C'est le chemin contraire : on touche un point de la carte et on demande quelle adresse s'y trouve.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">func</span> <span class="fn">adresse</span>(pour <span class="nm">coordonnees</span>: <span class="ty">CLLocationCoordinate2D</span>) <span class="kw">async</span> <span class="kw">throws</span> -&gt; <span class="ty">String</span> {
+    <span class="kw">let</span> position = <span class="ty">CLLocation</span>(
+        <span class="nm">latitude</span>: coordonnees.<span class="fn">latitude</span>,
+        <span class="nm">longitude</span>: coordonnees.<span class="fn">longitude</span>
+    )
+    <span class="kw">guard</span> <span class="kw">let</span> requete = <span class="ty">MKReverseGeocodingRequest</span>(<span class="nm">location</span>: position),
+          <span class="kw">let</span> resultat = <span class="kw">try</span> <span class="kw">await</span> requete.<span class="fn">mapItems</span>.<span class="fn">first</span> <span class="kw">else</span> {
+        <span class="kw">throw</span> <span class="ty">ErreurGeocodage</span>.<span class="fn">aucunResultat</span>
+    }
+    <span class="kw">return</span> resultat.<span class="fn">address</span>?.<span class="fn">fullAddress</span> ?? <span class="st">"Adresse inconnue"</span>
+}</code></pre></div>
+<p><a href="https://developer.apple.com/documentation/mapkit/mkgeocodingrequest" target="_blank" rel="noopener">Documentation de MKGeocodingRequest</a></p>
+<div class="note warn"><strong>Attention.</strong> Le service limite le nombre de requêtes. Lancez une recherche quand la personne valide sa saisie, jamais à chaque lettre tapée.</div>
+</section>
+<section id="situer-l-appareil"><h2><span class="n">5</span>Situer l'appareil</h2>
+<div class="notion"><p>La position est une information personnelle. iOS exige donc une raison écrite, que la personne lira avant de décider. Une raison claire obtient plus souvent un oui.</p></div>
+<ol class="steps"><li><div>Sélectionnez la cible, puis l'onglet <strong>Info</strong>.</div></li><li><div>Ajoutez la clé <strong>Privacy - Location When In Use Usage Description</strong>.</div></li><li><div>Écrivez une raison précise, par exemple : « Votre position sert à trouver les épiceries à proximité. »</div></li></ol>
+<div class="notion"><p>Le service ci-dessous demande la permission, attend une première position, puis s'arrête. Écouter plus longtemps viderait la pile pour rien.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+<span class="kw">import</span> <span class="ty">CoreLocation</span>
+
+<span class="at">@Observable</span>
+<span class="kw">final</span> <span class="kw">class</span> <span class="ty">ServicePosition</span> {
+    <span class="kw">var</span> <span class="nm">position</span>: <span class="ty">CLLocationCoordinate2D</span>?
+    <span class="kw">var</span> <span class="nm">message</span>: <span class="ty">String</span>?
+    <span class="kw">private</span> <span class="kw">let</span> gestionnaire = <span class="ty">CLLocationManager</span>()
+
+    <span class="kw">func</span> <span class="fn">localiser</span>() <span class="kw">async</span> {
+        gestionnaire.<span class="fn">requestWhenInUseAuthorization</span>()
+        <span class="kw">do</span> {
+            <span class="kw">for</span> <span class="kw">try</span> <span class="kw">await</span> miseAJour <span class="kw">in</span> <span class="ty">CLLocationUpdate</span>.<span class="fn">liveUpdates</span>() {
+                <span class="kw">if</span> miseAJour.<span class="fn">authorizationDenied</span> {
+                    message = <span class="st">"Activez la localisation dans Réglages."</span>
+                    <span class="kw">return</span>
+                }
+                <span class="kw">if</span> <span class="kw">let</span> lieu = miseAJour.<span class="fn">location</span> {
+                    position = lieu.<span class="fn">coordinate</span>
+                    <span class="kw">return</span>
+                }
+            }
+        } <span class="kw">catch</span> {
+            message = <span class="st">"Position introuvable : \(error.localizedDescription)"</span>
+        }
+    }
+}</code></pre></div>
+<div class="note tip"><strong>Conseil.</strong> Dans le simulateur, choisissez <strong>Features → Location</strong> pour simuler une position. Sans ce réglage, aucune position n'arrive.</div>
+</section>
+<section id="trouver-des-services-a-proximite"><h2><span class="n">6</span>Trouver des services à proximité</h2>
+<div class="notion"><p><code>MKLocalSearch</code> fonctionne comme la barre de recherche de Plans : on écrit ce que l'on cherche et on précise la région.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">ServicesView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> <span class="nm">resultats</span>: [<span class="ty">MKMapItem</span>] = []
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> recherche = <span class="st">"épicerie"</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> <span class="nm">message</span>: <span class="ty">String</span>?
+
+    <span class="kw">private</span> <span class="kw">let</span> region = <span class="ty">MKCoordinateRegion</span>(
+        <span class="nm">center</span>: .<span class="fn">parlement</span>,
+        <span class="nm">latitudinalMeters</span>: <span class="nb">4000</span>,
+        <span class="nm">longitudinalMeters</span>: <span class="nb">4000</span>
+    )
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">0</span>) {
+            <span class="ty">Map</span>(<span class="nm">initialPosition</span>: .<span class="fn">region</span>(region)) {
+                <span class="ty">ForEach</span>(resultats, <span class="nm">id</span>: \.<span class="fn">self</span>) { lieu <span class="kw">in</span>
+                    <span class="ty">Marker</span>(<span class="nm">item</span>: lieu)
+                }
+            }
+
+            <span class="ty">List</span>(resultats, <span class="nm">id</span>: \.<span class="fn">self</span>) { lieu <span class="kw">in</span>
+                <span class="ty">Text</span>(lieu.<span class="fn">name</span> ?? <span class="st">"Sans nom"</span>)
+            }
+
+            <span class="kw">if</span> <span class="kw">let</span> message {
+                <span class="ty">Text</span>(message).<span class="fn">foregroundStyle</span>(.<span class="fn">red</span>)
+            }
+
+            <span class="ty">TextField</span>(<span class="st">"Que cherchez-vous?"</span>, <span class="nm">text</span>: $recherche)
+                .<span class="fn">textFieldStyle</span>(.<span class="fn">roundedBorder</span>)
+                .<span class="fn">padding</span>()
+                .<span class="fn">onSubmit</span> { <span class="ty">Task</span> { <span class="kw">await</span> <span class="fn">chercher</span>() } }
+        }
+        .<span class="fn">task</span> { <span class="kw">await</span> <span class="fn">chercher</span>() }
+    }
+
+    <span class="kw">private</span> <span class="kw">func</span> <span class="fn">chercher</span>() <span class="kw">async</span> {
+        <span class="kw">let</span> requete = <span class="ty">MKLocalSearch</span>.<span class="ty">Request</span>()
+        requete.<span class="fn">naturalLanguageQuery</span> = recherche
+        requete.<span class="fn">region</span> = region
+        <span class="kw">do</span> {
+            resultats = <span class="kw">try</span> <span class="kw">await</span> <span class="ty">MKLocalSearch</span>(<span class="nm">request</span>: requete).<span class="fn">start</span>().<span class="fn">mapItems</span>
+            message = <span class="nb">nil</span>
+        } <span class="kw">catch</span> {
+            resultats = []
+            message = <span class="st">"Recherche impossible : \(error.localizedDescription)"</span>
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">7</span>Laboratoire : le carnet d'adresses géographique</h2>
+<p>En équipe, combinez les listes et le géocodage.</p>
+<ol class="steps"><li><div>Un champ permet de saisir une adresse canadienne, géocodée à la validation.</div></li><li><div>Chaque résultat s'ajoute à une liste et devient un repère sur la carte.</div></li><li><div>Toucher une rangée centre la carte sur le lieu.</div></li><li><div>Affichez l'adresse complète obtenue par géocodage inverse.</div></li><li><div>Ajoutez un bouton « Autour de moi » qui cherche un type de service près de l'appareil.</div></li><li><div>Prévoyez un message pour chaque échec : adresse introuvable, réseau absent, permission refusée.</div></li></ol>
+<p><strong>Critères de réussite :</strong> la liste et la carte montrent toujours les mêmes lieux, et l'application reste utilisable quand la localisation est refusée.</p>
+<div class="note tip"><strong>Conseil.</strong> Bonus : conservez les lieux avec SwiftData, vu au <a href="12.html">module 12</a>.</div>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">8</span>Vérifiez votre compréhension</h2>
+<details><summary>Quelle est la différence entre géocodage et géocodage inverse?</summary><p>Le géocodage transforme une adresse en coordonnées. Le géocodage inverse transforme des coordonnées en adresse.</p></details>
+<details><summary>Que se passe-t-il si la raison d'utilisation manque dans l'onglet Info?</summary><p>La demande de permission ne s'affiche pas et l'application n'obtient aucune position.</p></details>
+<details><summary>Pourquoi arrêter les mises à jour après la première position?</summary><p>Pour économiser la pile et ne recueillir que l'information nécessaire.</p></details>
+</section><div class="done e3"><div><strong>Évaluation formative n° 4 : Géocodage et listes</strong><p>Projets de groupes</p></div><button type="button" class="fini" data-m="13" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="12.html"><small>Précédent</small>Conserver les données avec SwiftData</a><span></span></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#deux-outils-complementaires">Deux outils complémentaires</a></li><li><a href="#afficher-une-carte">Afficher une carte</a></li><li><a href="#mkmapview-et-mkpointannotation">MKMapView et MKPointAnnotation</a></li><li><a href="#geocoder-une-adresse">Géocoder une adresse</a></li><li><a href="#situer-l-appareil">Situer l'appareil</a></li><li><a href="#trouver-des-services-a-proximite">Trouver des services à proximité</a></li><li><a href="#laboratoire">Laboratoire : le carnet d'adresses géographique</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

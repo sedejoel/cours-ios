@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swift en profondeur – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03" aria-current="page"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e1"><div class="mh e1"><span class="big" aria-hidden="true">3</span><div><p class="crumb">Étape 1, module 3</p><h1>Swift en profondeur</h1><p class="lead">Organiser le code avec des fonctions, des fermetures, des classes et des collections, puis gérer proprement les erreurs.</p><ul class="pills"><li>Fonctions</li><li>Classes</li><li>Erreurs</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>écrire des fonctions et des fermetures (blocs de code);</li><li>distinguer une structure d'une classe;</li><li>transformer un tableau et utiliser un dictionnaire;</li><li>lancer et attraper une erreur.</li></ul>
+</section>
+<section id="fonctions"><h2><span class="n">1</span>Fonctions</h2>
+<div class="notion"><p>Une fonction est une recette : elle a un nom, des ingrédients et un résultat. L'étiquette devant chaque paramètre rend l'appel aussi lisible qu'une phrase.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">func</span> <span class="fn">calculerTotal</span>(<span class="nm">prix</span>: <span class="ty">Double</span>, <span class="nm">quantite</span>: <span class="ty">Int</span> = <span class="nb">1</span>) -&gt; <span class="ty">Double</span> {
+    prix * <span class="ty">Double</span>(quantite)
+}
+
+<span class="kw">func</span> <span class="fn">livrer</span>(_ <span class="nm">produit</span>: <span class="ty">String</span>, a <span class="nm">ville</span>: <span class="ty">String</span>) {
+    <span class="fn">print</span>(<span class="st">"Livraison de \(produit) à \(ville)"</span>)
+}
+
+<span class="fn">print</span>(<span class="fn">calculerTotal</span>(<span class="nm">prix</span>: <span class="nb">4.99</span>, <span class="nm">quantite</span>: <span class="nb">3</span>))
+<span class="fn">livrer</span>(<span class="st">"Pain au levain"</span>, <span class="nm">a</span>: <span class="st">"Vancouver"</span>)</code></pre></div>
+<div class="note tip"><strong>Conseil.</strong> Le souligné <code>_</code> supprime l'étiquette à l'appel. Quand une fonction tient en une seule expression, <code>return</code> est facultatif.</div>
+</section>
+<section id="fermetures"><h2><span class="n">2</span>Fermetures</h2>
+<div class="notion"><p>Une fermeture est une fonction sans nom que l'on peut remettre à quelqu'un, comme une consigne écrite sur un papier. SwiftUI en utilise partout : l'action d'un bouton est une fermeture.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">let</span> <span class="nm">doubler</span>: (<span class="ty">Int</span>) -&gt; <span class="ty">Int</span> = { nombre <span class="kw">in</span>
+    nombre * <span class="nb">2</span>
+}
+<span class="fn">print</span>(<span class="fn">doubler</span>(<span class="nb">21</span>))
+
+<span class="kw">func</span> <span class="fn">repeter</span>(_ <span class="nm">fois</span>: <span class="ty">Int</span>, <span class="nm">action</span>: () -&gt; <span class="ty">Void</span>) {
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="nb">0</span>..&lt;fois {
+        <span class="fn">action</span>()
+    }
+}
+
+<span class="fn">repeter</span>(<span class="nb">3</span>) {
+    <span class="fn">print</span>(<span class="st">"Bonjour!"</span>)
+}</code></pre></div>
+</section>
+<section id="structures-et-classes"><h2><span class="n">3</span>Structures et classes</h2>
+<div class="notion"><p>Une structure se copie comme une photocopie : modifier la copie ne touche pas l'original. Une classe se partage comme un document en ligne : tout le monde voit la même version.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">Produit</span> {
+    <span class="kw">let</span> <span class="nm">nom</span>: <span class="ty">String</span>
+    <span class="kw">var</span> <span class="nm">prix</span>: <span class="ty">Double</span>
+}
+
+<span class="kw">var</span> original = <span class="ty">Produit</span>(<span class="nm">nom</span>: <span class="st">"Cheddar 400 g"</span>, <span class="nm">prix</span>: <span class="nb">8.99</span>)
+<span class="kw">var</span> copie = original
+copie.<span class="fn">prix</span> = <span class="nb">6.99</span>
+<span class="fn">print</span>(original.<span class="fn">prix</span>)   <span class="cm">// 8.99 : l'original n'a pas bougé</span></code></pre></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">class</span> <span class="ty">Compte</span> {
+    <span class="kw">let</span> <span class="nm">titulaire</span>: <span class="ty">String</span>
+    <span class="kw">private</span>(<span class="kw">set</span>) <span class="kw">var</span> <span class="nm">solde</span>: <span class="ty">Double</span>
+
+    <span class="kw">init</span>(<span class="nm">titulaire</span>: <span class="ty">String</span>, <span class="nm">solde</span>: <span class="ty">Double</span> = <span class="nb">0</span>) {
+        <span class="kw">self</span>.<span class="fn">titulaire</span> = titulaire
+        <span class="kw">self</span>.<span class="fn">solde</span> = solde
+    }
+
+    <span class="kw">func</span> <span class="fn">deposer</span>(_ <span class="nm">montant</span>: <span class="ty">Double</span>) {
+        solde += montant
+    }
+}
+
+<span class="kw">class</span> <span class="ty">CompteEpargne</span>: <span class="ty">Compte</span> {
+    <span class="kw">var</span> taux = <span class="nb">0.02</span>
+
+    <span class="kw">func</span> <span class="fn">ajouterInterets</span>() {
+        <span class="fn">deposer</span>(solde * taux)
+    }
+}
+
+<span class="kw">let</span> compte = <span class="ty">CompteEpargne</span>(<span class="nm">titulaire</span>: <span class="st">"David Roy"</span>, <span class="nm">solde</span>: <span class="nb">1000</span>)
+compte.<span class="fn">ajouterInterets</span>()
+<span class="fn">print</span>(compte.<span class="fn">solde</span>)</code></pre></div>
+<div class="tw" tabindex="0"><table><thead><tr><th></th><th>Structure</th><th>Classe</th></tr></thead><tbody><tr><td>Affectation</td><td>Copie la valeur</td><td>Partage la référence</td></tr><tr><td>Héritage</td><td>Non</td><td>Oui</td></tr><tr><td>Initialiseur</td><td>Fourni automatiquement</td><td>À écrire</td></tr><tr><td>Usage courant</td><td>Données, vues SwiftUI</td><td>État partagé, modèles SwiftData</td></tr></tbody></table></div>
+</section>
+<section id="collections"><h2><span class="n">4</span>Collections</h2>
+<div class="notion"><p>Un tableau est une file ordonnée, un dictionnaire est un carnet d'adresses et un ensemble est un sac sans doublons. Choisir la bonne collection simplifie tout le reste.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">var</span> notes = [<span class="nb">72</span>, <span class="nb">88</span>, <span class="nb">95</span>]
+notes.<span class="fn">append</span>(<span class="nb">64</span>)
+
+<span class="kw">let</span> capitales = [<span class="st">"Ontario"</span>: <span class="st">"Toronto"</span>, <span class="st">"Québec"</span>: <span class="st">"Québec"</span>]
+<span class="fn">print</span>(capitales[<span class="st">"Ontario"</span>] ?? <span class="st">"inconnue"</span>)
+
+<span class="kw">let</span> <span class="nm">etiquettes</span>: <span class="ty">Set</span> = [<span class="st">"bio"</span>, <span class="st">"local"</span>, <span class="st">"bio"</span>]
+<span class="fn">print</span>(etiquettes.<span class="fn">count</span>)   <span class="cm">// 2</span></code></pre></div>
+<h3>Transformer un tableau</h3>
+<div class="notion"><p><code>filter</code>, <code>map</code> et <code>reduce</code> décrivent ce que l'on veut obtenir plutôt que les étapes pour y arriver. Le code devient plus court et moins sujet aux erreurs.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">let</span> resultats = [<span class="nb">72</span>, <span class="nb">88</span>, <span class="nb">95</span>, <span class="nb">48</span>]
+
+<span class="kw">let</span> reussites = resultats.<span class="fn">filter</span> { $<span class="nb">0</span> &gt;= <span class="nb">60</span> }
+<span class="kw">let</span> bonifiees = resultats.<span class="fn">map</span> { $<span class="nb">0</span> + <span class="nb">2</span> }
+<span class="kw">let</span> somme = resultats.<span class="fn">reduce</span>(<span class="nb">0</span>, +)
+<span class="kw">let</span> classees = resultats.<span class="fn">sorted</span>(<span class="nm">by</span>: &gt;)
+
+<span class="fn">print</span>(reussites, bonifiees, somme, classees)</code></pre></div>
+</section>
+<section id="gestion-des-erreurs"><h2><span class="n">5</span>Gestion des erreurs</h2>
+<div class="notion"><p>Une erreur prévue n'est pas un échec, c'est une réponse comme une autre. <code>throws</code> prévient l'appelant qu'un problème est possible, et <code>do/catch</code> lui laisse décider quoi faire.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">enum</span> <span class="ty">ErreurRetrait</span>: <span class="ty">Error</span> {
+    <span class="kw">case</span> montantInvalide
+    <span class="kw">case</span> <span class="fn">fondsInsuffisants</span>(<span class="nm">manque</span>: <span class="ty">Double</span>)
+}
+
+<span class="kw">func</span> <span class="fn">retirer</span>(_ <span class="nm">montant</span>: <span class="ty">Double</span>, <span class="nm">solde</span>: <span class="ty">Double</span>) <span class="kw">throws</span> -&gt; <span class="ty">Double</span> {
+    <span class="kw">guard</span> montant &gt; <span class="nb">0</span> <span class="kw">else</span> { <span class="kw">throw</span> <span class="ty">ErreurRetrait</span>.<span class="fn">montantInvalide</span> }
+    <span class="kw">guard</span> montant &lt;= solde <span class="kw">else</span> {
+        <span class="kw">throw</span> <span class="ty">ErreurRetrait</span>.<span class="fn">fondsInsuffisants</span>(<span class="nm">manque</span>: montant - solde)
+    }
+    <span class="kw">return</span> solde - montant
+}
+
+<span class="kw">do</span> {
+    <span class="kw">let</span> reste = <span class="kw">try</span> <span class="fn">retirer</span>(<span class="nb">150</span>, <span class="nm">solde</span>: <span class="nb">100</span>)
+    <span class="fn">print</span>(<span class="st">"Solde : \(reste) $"</span>)
+} <span class="kw">catch</span> <span class="ty">ErreurRetrait</span>.<span class="fn">fondsInsuffisants</span>(<span class="kw">let</span> manque) {
+    <span class="fn">print</span>(<span class="st">"Il manque \(manque) $"</span>)
+} <span class="kw">catch</span> {
+    <span class="fn">print</span>(<span class="st">"Retrait impossible : \(error)"</span>)
+}</code></pre></div>
+<div class="note tip"><strong>Conseil.</strong> Utilisez <code>try?</code> quand la raison de l'échec n'a pas d'importance : le résultat devient simplement un optionnel.</div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">6</span>Laboratoire : la bibliothèque</h2>
+<p>Modélisez une petite bibliothèque dans un Playground.</p>
+<ol class="steps"><li><div>Créez une structure <code>Livre</code> avec un titre, un auteur et une année.</div></li><li><div>Créez une classe <code>Bibliotheque</code> qui garde un tableau de livres et un dictionnaire des emprunts (titre → nom de la personne).</div></li><li><div>Écrivez <code>ajouter(_:)</code>, <code>emprunter(titre:par:)</code> et <code>rendre(titre:)</code>.</div></li><li><div>Lancez une erreur si le livre n'existe pas ou s'il est déjà emprunté.</div></li><li><div>Affichez les livres disponibles, triés par année, avec <code>filter</code> et <code>sorted</code>.</div></li></ol>
+<p><strong>Critères de réussite :</strong> les deux erreurs sont déclenchées et attrapées dans une démonstration, et la liste affichée change après un emprunt.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">7</span>Vérifiez votre compréhension</h2>
+<details><summary>Vous copiez une instance de classe dans une autre variable, puis vous la modifiez. L'original change-t-il?</summary><p>Oui. Les deux variables désignent le même objet en mémoire.</p></details>
+<details><summary>Que représente <code>$0</code> dans une fermeture?</summary><p>Le premier argument reçu par la fermeture, sans qu'on ait à le nommer.</p></details>
+<details><summary>Où doit-on placer un appel à une fonction marquée <code>throws</code>?</summary><p>Derrière <code>try</code>, dans un bloc <code>do/catch</code> ou dans une fonction qui est elle-même marquée <code>throws</code>.</p></details>
+</section><div class="done e1"><div><strong>Évaluation formative n° 3 (Langage Swift en détails)</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="03" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="02.html"><small>Précédent</small>Premiers pas en Swift</a><a class="nx" href="04.html"><small>Suivant</small>Première interface graphique</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#fonctions">Fonctions</a></li><li><a href="#fermetures">Fermetures</a></li><li><a href="#structures-et-classes">Structures et classes</a></li><li><a href="#collections">Collections</a></li><li><a href="#gestion-des-erreurs">Gestion des erreurs</a></li><li><a href="#laboratoire">Laboratoire : la bibliothèque</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

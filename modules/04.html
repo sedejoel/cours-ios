@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Première interface graphique – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04" aria-current="page"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e1"><div class="mh e1"><span class="big" aria-hidden="true">4</span><div><p class="crumb">Étape 1, module 4</p><h1>Première interface graphique</h1><p class="lead">Comprendre l'architecture d'une application iOS et construire un formulaire avec du texte, un champ et un bouton.</p><ul class="pills"><li>Architecture</li><li>@State</li><li>TextField</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>décrire le point d'entrée et la hiérarchie d'une application;</li><li>situer SwiftUI et Interface Builder;</li><li>afficher du texte, lire une saisie et réagir à un bouton;</li><li>relier l'interface aux données avec <code>@State</code>.</li></ul>
+</section>
+<section id="architecture-d-une-application"><h2><span class="n">1</span>Architecture d'une application</h2>
+<div class="notion"><p>Une application SwiftUI s'emboîte comme des poupées russes : l'application contient une scène, la scène contient une vue, et la vue contient d'autres vues.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+
+<span class="at">@main</span>
+<span class="kw">struct</span> <span class="ty">BonjourApp</span>: <span class="ty">App</span> {
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">Scene</span> {
+        <span class="ty">WindowGroup</span> {
+            <span class="ty">ContentView</span>()
+        }
+    }
+}</code></pre></div>
+<div class="tw" tabindex="0"><table><thead><tr><th>Élément</th><th>Rôle</th></tr></thead><tbody><tr><td><code>@main</code></td><td>Désigne le point de départ du programme</td></tr><tr><td><code>App</code></td><td>Représente l'application entière</td></tr><tr><td><code>WindowGroup</code></td><td>Crée la fenêtre qui affiche l'interface</td></tr><tr><td><code>ContentView</code></td><td>Première vue présentée à l'écran</td></tr></tbody></table></div>
+</section>
+<section id="swiftui-et-interface-builder"><h2><span class="n">2</span>SwiftUI et Interface Builder</h2>
+<div class="notion"><p>Il existe deux façons de meubler une pièce : déplacer les meubles à la main ou décrire le plan voulu. Interface Builder correspond à la première, SwiftUI à la seconde.</p></div>
+<div class="tw" tabindex="0"><table><thead><tr><th></th><th>SwiftUI</th><th>Interface Builder</th></tr></thead><tbody><tr><td>Méthode</td><td>On décrit l'interface en Swift</td><td>On glisse des éléments dans un storyboard</td></tr><tr><td>Bibliothèque</td><td>SwiftUI</td><td>UIKit</td></tr><tr><td>Lien avec le code</td><td>Automatique, par l'état</td><td>Manuel, par <code>@IBOutlet</code> et <code>@IBAction</code></td></tr></tbody></table></div>
+<p>Ce cours utilise SwiftUI. Le <a href="05.html">module 5</a> compare les deux approches en détail.</p>
+</section>
+<section id="text-l-etiquette"><h2><span class="n">3</span>Text, l'étiquette</h2>
+<div class="notion"><p>L'étiquette (<em>label</em>) sert à afficher une information. En SwiftUI, on la crée avec <code>Text</code>, puis on l'habille avec des modificateurs. Leur ordre compte, comme les couches de vêtements.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="ty">Text</span>(<span class="st">"Produits frais"</span>)
+    .<span class="fn">font</span>(.<span class="fn">headline</span>)
+    .<span class="fn">foregroundStyle</span>(.<span class="fn">white</span>)
+    .<span class="fn">padding</span>()
+    .<span class="fn">background</span>(.<span class="fn">green</span>, <span class="kw">in</span>: .<span class="fn">capsule</span>)</code></pre></div>
+<div class="note warn"><strong>Attention.</strong> SwiftUI possède aussi une vue nommée <code>Label</code>. Elle affiche une icône <strong>et</strong> un texte : <code>Label("Panier", systemImage: "cart")</code>.</div>
+</section>
+<section id="button-et-l-etat"><h2><span class="n">4</span>Button et l'état</h2>
+<div class="notion"><p>Dans SwiftUI, on ne modifie jamais l'écran directement. On change une donnée marquée <code>@State</code>, et l'écran se redessine tout seul, comme un tableau d'affichage branché sur la marque du match.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">CompteurView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> compte = <span class="nb">0</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">16</span>) {
+            <span class="ty">Text</span>(<span class="st">"Compteur : \(compte)"</span>)
+                .<span class="fn">font</span>(.<span class="fn">title</span>)
+            <span class="ty">Button</span>(<span class="st">"Ajouter 1"</span>) {
+                compte += <span class="nb">1</span>
+            }
+            .<span class="fn">buttonStyle</span>(.<span class="fn">borderedProminent</span>)
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="textfield-et-la-liaison"><h2><span class="n">5</span>TextField et la liaison</h2>
+<div class="notion"><p>Le champ de texte doit lire la donnée et pouvoir la modifier. Le signe <code>$</code> crée cette route à double sens, appelée liaison (<em>binding</em>).</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">AccueilView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> nom = <span class="st">""</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> message = <span class="st">"Qui êtes-vous?"</span>
+
+    <span class="kw">private</span> <span class="kw">var</span> <span class="nm">nomNettoye</span>: <span class="ty">String</span> {
+        nom.<span class="fn">trimmingCharacters</span>(<span class="kw">in</span>: .<span class="fn">whitespaces</span>)
+    }
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">20</span>) {
+            <span class="ty">Text</span>(message)
+                .<span class="fn">font</span>(.<span class="fn">title2</span>)
+
+            <span class="ty">TextField</span>(<span class="st">"Votre nom"</span>, <span class="nm">text</span>: $nom)
+                .<span class="fn">textFieldStyle</span>(.<span class="fn">roundedBorder</span>)
+                .<span class="fn">textInputAutocapitalization</span>(.<span class="fn">words</span>)
+
+            <span class="ty">Button</span>(<span class="st">"Saluer"</span>) {
+                message = <span class="st">"Bonjour, \(nomNettoye)!"</span>
+            }
+            .<span class="fn">buttonStyle</span>(.<span class="fn">borderedProminent</span>)
+            .<span class="fn">disabled</span>(nomNettoye.<span class="fn">isEmpty</span>)
+        }
+        .<span class="fn">padding</span>()
+    }
+}
+
+<span class="at">#Preview</span> {
+    <span class="ty">AccueilView</span>()
+}</code></pre></div>
+<figure class="phone"><div class="screen"><div class="p-center"><b class="p-h">Bonjour, Alice!</b><span class="p-field">Alice</span><span class="p-btn">Saluer</span></div></div><figcaption>Résultat attendu (illustration)</figcaption></figure>
+<div class="note tip"><strong>Conseil.</strong> <code>.disabled</code> empêche une action impossible. C'est plus agréable pour la personne qu'un message d'erreur après coup.</div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">6</span>Laboratoire : le calculateur de pourboire</h2>
+<p>Construisez une application à un seul écran.</p>
+<ol class="steps"><li><div>Ajoutez un <code>TextField</code> pour le montant de l'addition, avec <code>.keyboardType(.decimalPad)</code>.</div></li><li><div>Ajoutez trois boutons : 15 %, 18 % et 20 %.</div></li><li><div>Affichez le pourboire et le total avec deux décimales.</div></li><li><div>Acceptez la virgule et le point comme séparateur décimal.</div></li><li><div>Affichez un message clair si le montant n'est pas valide.</div></li></ol>
+<p><strong>Critères de réussite :</strong> le résultat se met à jour à chaque toucher, aucune saisie ne fait planter l'application et l'interface reste lisible en mode sombre.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">7</span>Vérifiez votre compréhension</h2>
+<details><summary>Pourquoi écrit-on <code>$nom</code> dans le champ et <code>nom</code> dans le texte?</summary><p>Le champ a besoin d'une liaison pour lire <strong>et</strong> modifier la valeur. Le texte ne fait que la lire.</p></details>
+<details><summary>Que se passe-t-il quand une variable <code>@State</code> change?</summary><p>SwiftUI recalcule la propriété <code>body</code> et met à jour les parties de l'écran qui dépendent de cette valeur.</p></details>
+<details><summary>À quoi sert <code>@main</code>?</summary><p>À indiquer au système par où commencer l'exécution de l'application.</p></details>
+</section><div class="done e1"><div><strong>Évaluation formative n° 4 (Application avec interface graphique)</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="04" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="03.html"><small>Précédent</small>Swift en profondeur</a><a class="nx" href="05.html"><small>Suivant</small>SwiftUI ou Interface Builder</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#architecture-d-une-application">Architecture d'une application</a></li><li><a href="#swiftui-et-interface-builder">SwiftUI et Interface Builder</a></li><li><a href="#text-l-etiquette">Text, l'étiquette</a></li><li><a href="#button-et-l-etat">Button et l'état</a></li><li><a href="#textfield-et-la-liaison">TextField et la liaison</a></li><li><a href="#laboratoire">Laboratoire : le calculateur de pourboire</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

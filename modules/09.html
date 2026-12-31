@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les gestes – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09" aria-current="page"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e2"><div class="mh e2"><span class="big" aria-hidden="true">9</span><div><p class="crumb">Étape 2, module 9</p><h1>Les gestes</h1><p class="lead">Reconnaître un toucher, un appui long, un glissement ou un pincement, combiner des gestes et proposer un menu contextuel.</p><ul class="pills"><li>DragGesture</li><li>Pincement</li><li>Menu contextuel</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>réagir aux gestes courants;</li><li>suivre un glissement en temps réel;</li><li>combiner plusieurs gestes;</li><li>offrir un menu contextuel et une solution accessible.</li></ul>
+</section>
+<section id="toucher-et-appui-long"><h2><span class="n">1</span>Toucher et appui long</h2>
+<div class="notion"><p>Un geste est une question posée à l'écran : « est-ce que quelqu'un vient de faire ceci? » On attache la question à une vue, puis on écrit la réponse dans une fermeture.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">CoeurView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> aime = <span class="nb">false</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> message = <span class="st">"Touchez deux fois"</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">20</span>) {
+            <span class="ty">Image</span>(<span class="nm">systemName</span>: aime ? <span class="st">"heart.fill"</span> : <span class="st">"heart"</span>)
+                .<span class="fn">font</span>(.<span class="fn">system</span>(<span class="nm">size</span>: <span class="nb">80</span>))
+                .<span class="fn">foregroundStyle</span>(.<span class="fn">red</span>)
+                .<span class="fn">onTapGesture</span>(<span class="nm">count</span>: <span class="nb">2</span>) {
+                    aime.<span class="fn">toggle</span>()
+                }
+                .<span class="fn">onLongPressGesture</span>(<span class="nm">minimumDuration</span>: <span class="nb">0.6</span>) {
+                    message = <span class="st">"Appui long détecté"</span>
+                }
+            <span class="ty">Text</span>(message)
+        }
+    }
+}</code></pre></div>
+<div class="note tip"><strong>Conseil.</strong> Pour une action simple, préférez <code>Button</code>. Il gère déjà l'accessibilité, l'état désactivé et l'effet visuel.</div>
+<div class="tw" tabindex="0"><table><thead><tr><th>Geste</th><th>Outil</th><th>Exemple</th></tr></thead><tbody><tr><td>Toucher</td><td><code>onTapGesture</code></td><td>Aimer une photo</td></tr><tr><td>Appui long</td><td><code>onLongPressGesture</code></td><td>Révéler des options</td></tr><tr><td>Glissement</td><td><code>DragGesture</code></td><td>Déplacer une carte</td></tr><tr><td>Pincement</td><td><code>MagnifyGesture</code></td><td>Agrandir une image</td></tr><tr><td>Rotation</td><td><code>RotateGesture</code></td><td>Tourner un objet</td></tr></tbody></table></div>
+</section>
+<section id="glisser-un-element"><h2><span class="n">2</span>Glisser un élément</h2>
+<div class="notion"><p>Un glissement a deux moments : pendant et après. Pendant, on suit le doigt. Après, on enregistre la position finale, sinon l'objet repartirait de zéro au prochain geste.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">CarteDeplacable</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> position = <span class="ty">CGSize</span>.<span class="fn">zero</span>
+    <span class="at">@GestureState</span> <span class="kw">private</span> <span class="kw">var</span> deplacement = <span class="ty">CGSize</span>.<span class="fn">zero</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">RoundedRectangle</span>(<span class="nm">cornerRadius</span>: <span class="nb">20</span>)
+            .<span class="fn">fill</span>(.<span class="fn">blue</span>)
+            .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">140</span>, <span class="nm">height</span>: <span class="nb">180</span>)
+            .<span class="fn">offset</span>(
+                <span class="nm">x</span>: position.<span class="fn">width</span> + deplacement.<span class="fn">width</span>,
+                <span class="nm">y</span>: position.<span class="fn">height</span> + deplacement.<span class="fn">height</span>
+            )
+            .<span class="fn">gesture</span>(
+                <span class="ty">DragGesture</span>()
+                    .<span class="fn">updating</span>($deplacement) { valeur, etat, _ <span class="kw">in</span>
+                        etat = valeur.<span class="fn">translation</span>
+                    }
+                    .<span class="fn">onEnded</span> { valeur <span class="kw">in</span>
+                        position.<span class="fn">width</span> += valeur.<span class="fn">translation</span>.<span class="fn">width</span>
+                        position.<span class="fn">height</span> += valeur.<span class="fn">translation</span>.<span class="fn">height</span>
+                    }
+            )
+    }
+}</code></pre></div>
+<div class="note tip"><strong>Conseil.</strong> <code>@GestureState</code> revient automatiquement à sa valeur de départ quand le geste se termine ou est interrompu.</div>
+</section>
+<section id="pincer-et-tourner"><h2><span class="n">3</span>Pincer et tourner</h2>
+<div class="notion"><p>Deux doigts peuvent agrandir et tourner en même temps. <code>simultaneously</code> permet aux deux gestes de cohabiter au lieu de se disputer l'écran.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">PhotoManipulable</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> echelle = <span class="nb">1.0</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> angle = <span class="ty">Angle</span>.<span class="fn">zero</span>
+    <span class="at">@GestureState</span> <span class="kw">private</span> <span class="kw">var</span> zoom = <span class="nb">1.0</span>
+    <span class="at">@GestureState</span> <span class="kw">private</span> <span class="kw">var</span> rotation = <span class="ty">Angle</span>.<span class="fn">zero</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Image</span>(<span class="nm">systemName</span>: <span class="st">"photo.fill"</span>)
+            .<span class="fn">font</span>(.<span class="fn">system</span>(<span class="nm">size</span>: <span class="nb">120</span>))
+            .<span class="fn">foregroundStyle</span>(.<span class="fn">teal</span>)
+            .<span class="fn">scaleEffect</span>(echelle * zoom)
+            .<span class="fn">rotationEffect</span>(angle + rotation)
+            .<span class="fn">gesture</span>(
+                <span class="ty">MagnifyGesture</span>()
+                    .<span class="fn">updating</span>($zoom) { valeur, etat, _ <span class="kw">in</span>
+                        etat = valeur.<span class="fn">magnification</span>
+                    }
+                    .<span class="fn">onEnded</span> { valeur <span class="kw">in</span>
+                        echelle = <span class="fn">min</span>(<span class="fn">max</span>(echelle * valeur.<span class="fn">magnification</span>, <span class="nb">0.5</span>), <span class="nb">4</span>)
+                    }
+                    .<span class="fn">simultaneously</span>(<span class="nm">with</span>:
+                        <span class="ty">RotateGesture</span>()
+                            .<span class="fn">updating</span>($rotation) { valeur, etat, _ <span class="kw">in</span>
+                                etat = valeur.<span class="fn">rotation</span>
+                            }
+                            .<span class="fn">onEnded</span> { valeur <span class="kw">in</span>
+                                angle += valeur.<span class="fn">rotation</span>
+                            }
+                    )
+            )
+    }
+}</code></pre></div>
+<div class="note tip"><strong>Conseil.</strong> Dans le simulateur, maintenez la touche <strong>⌥ Option</strong> pour faire apparaître deux doigts.</div>
+</section>
+<section id="combiner-des-gestes"><h2><span class="n">4</span>Combiner des gestes</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th>Combinaison</th><th>Comportement</th></tr></thead><tbody><tr><td><code>.simultaneously(with:)</code></td><td>Les deux gestes sont reconnus ensemble</td></tr><tr><td><code>.sequenced(before:)</code></td><td>Le second attend la fin du premier</td></tr><tr><td><code>.exclusively(before:)</code></td><td>Un seul est reconnu, le premier a la priorité</td></tr></tbody></table></div>
+</section>
+<section id="menus-contextuels"><h2><span class="n">5</span>Menus contextuels</h2>
+<div class="notion"><p>Le menu contextuel est un tiroir de raccourcis : utile à qui le connaît, invisible pour les autres. Il ne doit donc jamais être le seul chemin vers une action.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">NoteView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> epinglee = <span class="nb">false</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> supprimee = <span class="nb">false</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="kw">if</span> supprimee {
+            <span class="ty">Text</span>(<span class="st">"Note supprimée"</span>)
+        } <span class="kw">else</span> {
+            <span class="ty">Label</span>(<span class="st">"Acheter du pain"</span>, <span class="nm">systemImage</span>: epinglee ? <span class="st">"pin.fill"</span> : <span class="st">"note.text"</span>)
+                .<span class="fn">padding</span>()
+                .<span class="fn">background</span>(.<span class="fn">yellow</span>.<span class="fn">opacity</span>(<span class="nb">0.3</span>), <span class="kw">in</span>: .<span class="fn">rect</span>(<span class="nm">cornerRadius</span>: <span class="nb">12</span>))
+                .<span class="fn">contextMenu</span> {
+                    <span class="ty">Button</span> {
+                        epinglee.<span class="fn">toggle</span>()
+                    } <span class="nm">label</span>: {
+                        <span class="ty">Label</span>(epinglee ? <span class="st">"Détacher"</span> : <span class="st">"Épingler"</span>, <span class="nm">systemImage</span>: <span class="st">"pin"</span>)
+                    }
+                    <span class="ty">Button</span>(<span class="nm">role</span>: .<span class="fn">destructive</span>) {
+                        supprimee = <span class="nb">true</span>
+                    } <span class="nm">label</span>: {
+                        <span class="ty">Label</span>(<span class="st">"Supprimer"</span>, <span class="nm">systemImage</span>: <span class="st">"trash"</span>)
+                    }
+                }
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="penser-a-tout-le-monde"><h2><span class="n">6</span>Penser à tout le monde</h2>
+<div class="notion"><p>Certaines personnes ne peuvent pas pincer ou glisser. Une action d'accessibilité donne le même pouvoir à VoiceOver, sans rien changer à l'apparence.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">CarteTache</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> terminee = <span class="nb">false</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Text</span>(terminee ? <span class="st">"Terminée"</span> : <span class="st">"À faire"</span>)
+            .<span class="fn">padding</span>()
+            .<span class="fn">onLongPressGesture</span> { terminee.<span class="fn">toggle</span>() }
+            .<span class="fn">accessibilityAction</span>(<span class="nm">named</span>: <span class="st">"Changer l'état"</span>) {
+                terminee.<span class="fn">toggle</span>()
+            }
+    }
+}</code></pre></div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">7</span>Laboratoire : la pile de cartes</h2>
+<ol class="steps"><li><div>Affichez une pile de cinq cartes, chacune avec une ville canadienne.</div></li><li><div>Faites glisser la carte du dessus : au-delà de 120 points vers la droite, elle est « aimée »; vers la gauche, elle est « passée ».</div></li><li><div>En deçà de 120 points, la carte reprend sa place.</div></li><li><div>Inclinez légèrement la carte pendant le glissement.</div></li><li><div>Ajoutez un menu contextuel : Aimer, Passer et Recommencer.</div></li><li><div>Ajoutez deux boutons visibles qui accomplissent les mêmes actions.</div></li></ol>
+<p><strong>Critères de réussite :</strong> les deux compteurs sont exacts, une carte relâchée trop tôt revient au centre et tout est faisable sans glisser.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">8</span>Vérifiez votre compréhension</h2>
+<details><summary>Pourquoi utiliser <code>@GestureState</code> plutôt que <code>@State</code> pendant un glissement?</summary><p>Sa valeur se réinitialise toute seule, même si le système interrompt le geste.</p></details>
+<details><summary>À quoi sert <code>.onEnded</code>?</summary><p>À exécuter du code une seule fois, quand les doigts quittent l'écran.</p></details>
+<details><summary>Pourquoi doubler un geste par un bouton?</summary><p>Parce qu'un geste est invisible et parfois impossible pour certaines personnes.</p></details>
+</section><div class="done e2"><div><strong>Évaluation formative n° 5 : Gestion de gestes</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="09" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="08.html"><small>Précédent</small>Applications à plusieurs scènes</a><a class="nx" href="10.html"><small>Suivant</small>Animer l'interface</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#toucher-et-appui-long">Toucher et appui long</a></li><li><a href="#glisser-un-element">Glisser un élément</a></li><li><a href="#pincer-et-tourner">Pincer et tourner</a></li><li><a href="#combiner-des-gestes">Combiner des gestes</a></li><li><a href="#menus-contextuels">Menus contextuels</a></li><li><a href="#penser-a-tout-le-monde">Penser à tout le monde</a></li><li><a href="#laboratoire">Laboratoire : la pile de cartes</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

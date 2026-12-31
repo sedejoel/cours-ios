@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applications à plusieurs scènes – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08" aria-current="page"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e2"><div class="mh e2"><span class="big" aria-hidden="true">8</span><div><p class="crumb">Étape 2, module 8</p><h1>Applications à plusieurs scènes</h1><p class="lead">Passer d'un écran à l'autre avec une pile de navigation, des onglets et des feuilles modales, en transmettant les données.</p><ul class="pills"><li>NavigationStack</li><li>TabView</li><li>Sheet</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>naviguer d'une liste vers un écran de détail;</li><li>organiser une application en onglets;</li><li>présenter une feuille modale;</li><li>transmettre des données entre les écrans.</li></ul>
+</section>
+<section id="de-navigationview-a-navigationstack"><h2><span class="n">1</span>De NavigationView à NavigationStack</h2>
+<div class="notion"><p>La navigation fonctionne comme une pile d'assiettes : ouvrir un écran en ajoute une, le bouton Retour enlève celle du dessus. Le nom <code>NavigationStack</code> décrit exactement cette idée.</p></div>
+<div class="note warn"><strong>Attention.</strong> <code>NavigationView</code> apparaît encore dans beaucoup de tutoriels, mais Apple l'a dépréciée depuis iOS 16. Dans ce cours, on écrit <code>NavigationStack</code>.</div>
+<div class="tw" tabindex="0"><table><thead><tr><th>Ancien code</th><th>Code actuel</th></tr></thead><tbody><tr><td><code>NavigationView</code> à une colonne</td><td><code>NavigationStack</code></td></tr><tr><td><code>NavigationView</code> à plusieurs colonnes</td><td><code>NavigationSplitView</code></td></tr><tr><td><code>NavigationLink(destination:)</code> partout</td><td><code>NavigationLink(value:)</code> et <code>navigationDestination</code></td></tr></tbody></table></div>
+<p><a href="https://developer.apple.com/documentation/swiftui/migrating-to-new-navigation-types" target="_blank" rel="noopener">Guide de migration d'Apple</a></p>
+</section>
+<section id="de-la-liste-au-detail"><h2><span class="n">2</span>De la liste au détail</h2>
+<div class="notion"><p>Le lien transporte une valeur, et une seule destination décrit quoi faire de cette valeur. C'est comme un billet de train : il indique où aller, et la gare s'occupe du trajet.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">Ville</span>: <span class="ty">Identifiable</span>, <span class="ty">Hashable</span> {
+    <span class="kw">let</span> <span class="nm">id</span>: <span class="ty">Int</span>
+    <span class="kw">let</span> <span class="nm">nom</span>: <span class="ty">String</span>
+    <span class="kw">let</span> <span class="nm">province</span>: <span class="ty">String</span>
+}
+
+<span class="kw">struct</span> <span class="ty">ListeVilles</span>: <span class="ty">View</span> {
+    <span class="kw">let</span> villes = [
+        <span class="ty">Ville</span>(<span class="nm">id</span>: <span class="nb">1</span>, <span class="nm">nom</span>: <span class="st">"Ottawa"</span>, <span class="nm">province</span>: <span class="st">"Ontario"</span>),
+        <span class="ty">Ville</span>(<span class="nm">id</span>: <span class="nb">2</span>, <span class="nm">nom</span>: <span class="st">"Montréal"</span>, <span class="nm">province</span>: <span class="st">"Québec"</span>),
+        <span class="ty">Ville</span>(<span class="nm">id</span>: <span class="nb">3</span>, <span class="nm">nom</span>: <span class="st">"Vancouver"</span>, <span class="nm">province</span>: <span class="st">"Colombie-Britannique"</span>)
+    ]
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">NavigationStack</span> {
+            <span class="ty">List</span>(villes) { ville <span class="kw">in</span>
+                <span class="ty">NavigationLink</span>(ville.<span class="fn">nom</span>, <span class="nm">value</span>: ville)
+            }
+            .<span class="fn">navigationTitle</span>(<span class="st">"Villes"</span>)
+            .<span class="fn">navigationDestination</span>(<span class="kw">for</span>: <span class="ty">Ville</span>.<span class="fn">self</span>) { ville <span class="kw">in</span>
+                <span class="ty">DetailVille</span>(<span class="nm">ville</span>: ville)
+            }
+        }
+    }
+}
+
+<span class="kw">struct</span> <span class="ty">DetailVille</span>: <span class="ty">View</span> {
+    <span class="kw">let</span> <span class="nm">ville</span>: <span class="ty">Ville</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Text</span>(<span class="st">"\(ville.nom) se trouve en \(ville.province)."</span>)
+            .<span class="fn">padding</span>()
+            .<span class="fn">navigationTitle</span>(ville.<span class="fn">nom</span>)
+            .<span class="fn">navigationBarTitleDisplayMode</span>(.<span class="fn">inline</span>)
+    }
+}</code></pre></div>
+</section>
+<section id="naviguer-par-le-code"><h2><span class="n">3</span>Naviguer par le code</h2>
+<div class="notion"><p>Parfois, c'est le programme qui décide de changer d'écran, par exemple après un enregistrement. On garde alors le chemin dans une variable d'état : ajouter une valeur avance, vider le tableau ramène au début.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">Assistant</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> <span class="nm">chemin</span>: [<span class="ty">Int</span>] = []
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">NavigationStack</span>(<span class="nm">path</span>: $chemin) {
+            <span class="ty">Button</span>(<span class="st">"Commencer"</span>) { chemin.<span class="fn">append</span>(<span class="nb">1</span>) }
+                .<span class="fn">navigationDestination</span>(<span class="kw">for</span>: <span class="ty">Int</span>.<span class="fn">self</span>) { etape <span class="kw">in</span>
+                    <span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">16</span>) {
+                        <span class="ty">Text</span>(<span class="st">"Étape \(etape) sur 3"</span>)
+                        <span class="kw">if</span> etape &lt; <span class="nb">3</span> {
+                            <span class="ty">Button</span>(<span class="st">"Suivant"</span>) { chemin.<span class="fn">append</span>(etape + <span class="nb">1</span>) }
+                        } <span class="kw">else</span> {
+                            <span class="ty">Button</span>(<span class="st">"Terminer"</span>) { chemin.<span class="fn">removeAll</span>() }
+                        }
+                    }
+                }
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="des-onglets-avec-tabview"><h2><span class="n">4</span>Des onglets avec TabView</h2>
+<div class="notion"><p>Les onglets conviennent aux grandes sections d'une application, celles que l'on visite dans n'importe quel ordre. Chaque onglet garde sa propre pile de navigation.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">RacineView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> panier = <span class="nb">2</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">TabView</span> {
+            <span class="ty">Tab</span>(<span class="st">"Accueil"</span>, <span class="nm">systemImage</span>: <span class="st">"house"</span>) {
+                <span class="ty">ListeVilles</span>()
+            }
+            <span class="ty">Tab</span>(<span class="st">"Panier"</span>, <span class="nm">systemImage</span>: <span class="st">"cart"</span>) {
+                <span class="ty">Text</span>(<span class="st">"Articles : \(panier)"</span>)
+            }
+            .<span class="fn">badge</span>(panier)
+            <span class="ty">Tab</span>(<span class="st">"Profil"</span>, <span class="nm">systemImage</span>: <span class="st">"person"</span>) {
+                <span class="ty">Text</span>(<span class="st">"Alice Tremblay"</span>)
+            }
+        }
+    }
+}</code></pre></div>
+<figure class="phone"><div class="screen"><div class="p-list"><b class="p-h">Villes</b><div class="p-row">Ottawa<span class="p-end">›</span></div><div class="p-row">Montréal<span class="p-end">›</span></div><div class="p-row">Vancouver<span class="p-end">›</span></div></div><div class="p-tabs"><span class="on">Accueil</span><span>Panier</span><span>Profil</span></div></div><figcaption>Résultat attendu (illustration)</figcaption></figure>
+<div class="note tip"><strong>Conseil.</strong> La syntaxe <code>Tab</code> demande iOS 18 ou plus récent. Pour une version antérieure, utilisez <code>.tabItem</code>.</div>
+</section>
+<section id="presenter-une-feuille"><h2><span class="n">5</span>Présenter une feuille</h2>
+<div class="notion"><p>Une feuille interrompt brièvement l'activité pour une tâche précise, puis disparaît. La liaison <code>@Binding</code> permet à la feuille de modifier la donnée de l'écran qui l'a ouverte.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">ProfilEcran</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> nom = <span class="st">"Bob Gagnon"</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> enModification = <span class="nb">false</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">16</span>) {
+            <span class="ty">Text</span>(nom).<span class="fn">font</span>(.<span class="fn">title</span>)
+            <span class="ty">Button</span>(<span class="st">"Modifier"</span>) { enModification = <span class="nb">true</span> }
+        }
+        .<span class="fn">sheet</span>(<span class="nm">isPresented</span>: $enModification) {
+            <span class="ty">ModifierNom</span>(<span class="nm">nom</span>: $nom)
+                .<span class="fn">presentationDetents</span>([.<span class="fn">medium</span>])
+        }
+    }
+}
+
+<span class="kw">struct</span> <span class="ty">ModifierNom</span>: <span class="ty">View</span> {
+    <span class="at">@Binding</span> <span class="kw">var</span> <span class="nm">nom</span>: <span class="ty">String</span>
+    <span class="at">@Environment</span>(\.<span class="fn">dismiss</span>) <span class="kw">private</span> <span class="kw">var</span> fermer
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">NavigationStack</span> {
+            <span class="ty">Form</span> {
+                <span class="ty">TextField</span>(<span class="st">"Nom"</span>, <span class="nm">text</span>: $nom)
+            }
+            .<span class="fn">navigationTitle</span>(<span class="st">"Modifier le nom"</span>)
+            .<span class="fn">toolbar</span> {
+                <span class="ty">Button</span>(<span class="st">"Terminé"</span>) { <span class="fn">fermer</span>() }
+            }
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="choisir-la-bonne-transition"><h2><span class="n">6</span>Choisir la bonne transition</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th>Situation</th><th>Solution</th></tr></thead><tbody><tr><td>Aller du général au particulier</td><td><code>NavigationStack</code></td></tr><tr><td>Passer d'une section à l'autre</td><td><code>TabView</code></td></tr><tr><td>Accomplir une courte tâche</td><td><code>.sheet</code></td></tr><tr><td>Confirmer une action importante</td><td><code>.alert</code> ou <code>.confirmationDialog</code></td></tr></tbody></table></div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">7</span>Laboratoire : le guide de voyage</h2>
+<ol class="steps"><li><div>Créez une application à trois onglets : Destinations, Favoris et Réglages.</div></li><li><div>Dans Destinations, affichez une liste menant à un écran de détail.</div></li><li><div>Ajoutez un bouton « Favori » dans le détail. L'onglet Favoris doit se mettre à jour.</div></li><li><div>Partagez les favoris avec une classe <code>@Observable</code> placée dans l'environnement.</div></li><li><div>Dans Réglages, ouvrez une feuille pour modifier le nom de la personne.</div></li></ol>
+<p><strong>Critères de réussite :</strong> les favoris sont identiques dans les deux onglets, chaque onglet conserve sa position et <code>NavigationView</code> n'apparaît nulle part.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">8</span>Vérifiez votre compréhension</h2>
+<details><summary>Pourquoi <code>Ville</code> doit-elle être <code>Hashable</code>?</summary><p><code>NavigationLink(value:)</code> place la valeur dans le chemin de navigation, qui exige des valeurs que l'on peut comparer et hacher.</p></details>
+<details><summary>Quelle est la différence entre <code>@State</code> et <code>@Binding</code>?</summary><p><code>@State</code> possède la donnée. <code>@Binding</code> donne accès à une donnée possédée par une autre vue.</p></details>
+<details><summary>Faut-il placer un <code>TabView</code> dans un <code>NavigationStack</code>?</summary><p>Non, on fait l'inverse : chaque onglet contient son propre <code>NavigationStack</code>.</p></details>
+</section><div class="done e2"><div><strong>Évaluation formative n° 4 : Application à plusieurs scènes</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="08" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="07.html"><small>Précédent</small>Les listes</a><a class="nx" href="09.html"><small>Suivant</small>Les gestes</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#de-navigationview-a-navigationstack">De NavigationView à NavigationStack</a></li><li><a href="#de-la-liste-au-detail">De la liste au détail</a></li><li><a href="#naviguer-par-le-code">Naviguer par le code</a></li><li><a href="#des-onglets-avec-tabview">Des onglets avec TabView</a></li><li><a href="#presenter-une-feuille">Présenter une feuille</a></li><li><a href="#choisir-la-bonne-transition">Choisir la bonne transition</a></li><li><a href="#laboratoire">Laboratoire : le guide de voyage</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

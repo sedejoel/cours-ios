@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les listes – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07" aria-current="page"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e2"><div class="mh e2"><span class="big" aria-hidden="true">7</span><div><p class="crumb">Étape 2, module 7</p><h1>Les listes</h1><p class="lead">Afficher une collection avec List et ForEach, la remplir à partir d'une source de données et permettre la recherche.</p><ul class="pills"><li>List</li><li>Identifiable</li><li>JSON</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>afficher une liste d'éléments identifiables;</li><li>grouper, supprimer et réordonner des rangées;</li><li>charger une liste depuis un fichier JSON;</li><li>filtrer les résultats avec une barre de recherche.</li></ul>
+</section>
+<section id="une-premiere-liste"><h2><span class="n">1</span>Une première liste</h2>
+<div class="notion"><p>SwiftUI doit reconnaître chaque rangée, comme un numéro de vestiaire permet de retrouver le bon manteau. Le protocole <code>Identifiable</code> fournit ce numéro : la propriété <code>id</code>.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">Produit</span>: <span class="ty">Identifiable</span>, <span class="ty">Codable</span> {
+    <span class="kw">let</span> <span class="nm">id</span>: <span class="ty">Int</span>
+    <span class="kw">let</span> <span class="nm">nom</span>: <span class="ty">String</span>
+    <span class="kw">let</span> <span class="nm">magasin</span>: <span class="ty">String</span>
+    <span class="kw">let</span> <span class="nm">prix</span>: <span class="ty">Double</span>
+}
+
+<span class="kw">extension</span> <span class="ty">Produit</span> {
+    <span class="kw">static</span> <span class="kw">let</span> exemples = [
+        <span class="ty">Produit</span>(<span class="nm">id</span>: <span class="nb">1</span>, <span class="nm">nom</span>: <span class="st">"Lait 2 L"</span>, <span class="nm">magasin</span>: <span class="st">"Loblaws"</span>, <span class="nm">prix</span>: <span class="nb">5.49</span>),
+        <span class="ty">Produit</span>(<span class="nm">id</span>: <span class="nb">2</span>, <span class="nm">nom</span>: <span class="st">"Pain au levain"</span>, <span class="nm">magasin</span>: <span class="st">"Metro"</span>, <span class="nm">prix</span>: <span class="nb">4.99</span>),
+        <span class="ty">Produit</span>(<span class="nm">id</span>: <span class="nb">3</span>, <span class="nm">nom</span>: <span class="st">"Œufs, douzaine"</span>, <span class="nm">magasin</span>: <span class="st">"IGA"</span>, <span class="nm">prix</span>: <span class="nb">6.29</span>),
+        <span class="ty">Produit</span>(<span class="nm">id</span>: <span class="nb">4</span>, <span class="nm">nom</span>: <span class="st">"Cheddar 400 g"</span>, <span class="nm">magasin</span>: <span class="st">"Costco"</span>, <span class="nm">prix</span>: <span class="nb">8.99</span>)
+    ]
+}</code></pre></div>
+<div class="notion"><p>On sépare la rangée dans sa propre vue. Une petite vue se lit, se teste et se réutilise plus facilement.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">RangeeProduit</span>: <span class="ty">View</span> {
+    <span class="kw">let</span> <span class="nm">produit</span>: <span class="ty">Produit</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">HStack</span> {
+            <span class="ty">VStack</span>(<span class="nm">alignment</span>: .<span class="fn">leading</span>) {
+                <span class="ty">Text</span>(produit.<span class="fn">nom</span>).<span class="fn">font</span>(.<span class="fn">headline</span>)
+                <span class="ty">Text</span>(produit.<span class="fn">magasin</span>)
+                    .<span class="fn">font</span>(.<span class="fn">subheadline</span>)
+                    .<span class="fn">foregroundStyle</span>(.<span class="fn">secondary</span>)
+            }
+            <span class="ty">Spacer</span>()
+            <span class="ty">Text</span>(produit.<span class="fn">prix</span>, <span class="nm">format</span>: .<span class="fn">currency</span>(<span class="nm">code</span>: <span class="st">"CAD"</span>))
+        }
+    }
+}
+
+<span class="kw">struct</span> <span class="ty">ListeProduits</span>: <span class="ty">View</span> {
+    <span class="kw">let</span> produits = <span class="ty">Produit</span>.<span class="fn">exemples</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">List</span>(produits) { produit <span class="kw">in</span>
+            <span class="ty">RangeeProduit</span>(<span class="nm">produit</span>: produit)
+        }
+    }
+}</code></pre></div>
+<figure class="phone"><div class="screen"><div class="p-list"><div class="p-row"><span><b>Lait 2 L</b><br><small>Loblaws</small></span><span class="p-end">5,49 $</span></div><div class="p-row"><span><b>Pain au levain</b><br><small>Metro</small></span><span class="p-end">4,99 $</span></div><div class="p-row"><span><b>Œufs, douzaine</b><br><small>IGA</small></span><span class="p-end">6,29 $</span></div><div class="p-row"><span><b>Cheddar 400 g</b><br><small>Costco</small></span><span class="p-end">8,99 $</span></div></div></div><figcaption>Résultat attendu (illustration)</figcaption></figure>
+</section>
+<section id="sections"><h2><span class="n">2</span>Sections</h2>
+<div class="notion"><p>Une longue liste sans repères fatigue l'œil. Les sections jouent le rôle des intercalaires dans un cartable.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="ty">List</span> {
+    <span class="ty">Section</span>(<span class="st">"Produits frais"</span>) {
+        <span class="ty">Text</span>(<span class="st">"Lait 2 L"</span>)
+        <span class="ty">Text</span>(<span class="st">"Œufs, douzaine"</span>)
+    }
+    <span class="ty">Section</span>(<span class="st">"Boulangerie"</span>) {
+        <span class="ty">Text</span>(<span class="st">"Pain au levain"</span>)
+    }
+}
+.<span class="fn">listStyle</span>(.<span class="fn">insetGrouped</span>)</code></pre></div>
+</section>
+<section id="ajouter-supprimer-reordonner"><h2><span class="n">3</span>Ajouter, supprimer, réordonner</h2>
+<div class="notion"><p>La liste n'est que le reflet du tableau. Pour retirer une rangée, on retire l'élément du tableau, et l'écran suit.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">ListeCourses</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> articles = [<span class="st">"Lait"</span>, <span class="st">"Pain"</span>, <span class="st">"Œufs"</span>]
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> nouvelArticle = <span class="st">""</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">NavigationStack</span> {
+            <span class="ty">List</span> {
+                <span class="ty">HStack</span> {
+                    <span class="ty">TextField</span>(<span class="st">"Nouvel article"</span>, <span class="nm">text</span>: $nouvelArticle)
+                    <span class="ty">Button</span>(<span class="st">"Ajouter"</span>) {
+                        articles.<span class="fn">append</span>(nouvelArticle)
+                        nouvelArticle = <span class="st">""</span>
+                    }
+                    .<span class="fn">disabled</span>(nouvelArticle.<span class="fn">isEmpty</span>)
+                }
+
+                <span class="ty">ForEach</span>(articles, <span class="nm">id</span>: \.<span class="fn">self</span>) { article <span class="kw">in</span>
+                    <span class="ty">Text</span>(article)
+                }
+                .<span class="fn">onDelete</span> { articles.<span class="fn">remove</span>(<span class="nm">atOffsets</span>: $<span class="nb">0</span>) }
+                .<span class="fn">onMove</span> { articles.<span class="fn">move</span>(<span class="nm">fromOffsets</span>: $<span class="nb">0</span>, <span class="nm">toOffset</span>: $<span class="nb">1</span>) }
+            }
+            .<span class="fn">navigationTitle</span>(<span class="st">"Courses"</span>)
+            .<span class="fn">toolbar</span> { <span class="ty">EditButton</span>() }
+        }
+    }
+}</code></pre></div>
+<div class="note warn"><strong>Attention.</strong> Avec <code>id: \.self</code>, deux articles identiques auraient le même identifiant. Dans une vraie application, utilisez un type <code>Identifiable</code>.</div>
+</section>
+<section id="charger-une-source-de-donnees"><h2><span class="n">4</span>Charger une source de données</h2>
+<div class="notion"><p>Les données vivent rarement dans le code. Un fichier JSON est un bon premier entrepôt : <code>Codable</code> traduit automatiquement son contenu en objets Swift.</p></div>
+<p>Ajoutez au projet un fichier <code>produits.json</code> :</p>
+<div class="code"><div class="code-h"><span>JSON</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code>[
+  { "id": 1, "nom": "Lait 2 L", "magasin": "Loblaws", "prix": 5.49 },
+  { "id": 2, "nom": "Pain au levain", "magasin": "Metro", "prix": 4.99 }
+]</code></pre></div>
+<div class="notion"><p>Le chargement peut échouer : fichier absent, format incorrect. On prévoit donc trois états, soit le chargement, la réussite et l'erreur.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+
+<span class="at">@Observable</span>
+<span class="kw">final</span> <span class="kw">class</span> <span class="ty">Catalogue</span> {
+    <span class="kw">var</span> <span class="nm">produits</span>: [<span class="ty">Produit</span>] = []
+    <span class="kw">var</span> <span class="nm">messageErreur</span>: <span class="ty">String</span>?
+
+    <span class="kw">func</span> <span class="fn">charger</span>() {
+        <span class="kw">guard</span> <span class="kw">let</span> url = <span class="ty">Bundle</span>.<span class="fn">main</span>.<span class="fn">url</span>(<span class="nm">forResource</span>: <span class="st">"produits"</span>, <span class="nm">withExtension</span>: <span class="st">"json"</span>) <span class="kw">else</span> {
+            messageErreur = <span class="st">"Le fichier produits.json est introuvable."</span>
+            <span class="kw">return</span>
+        }
+        <span class="kw">do</span> {
+            <span class="kw">let</span> donnees = <span class="kw">try</span> <span class="ty">Data</span>(<span class="nm">contentsOf</span>: url)
+            produits = <span class="kw">try</span> <span class="ty">JSONDecoder</span>().<span class="fn">decode</span>([<span class="ty">Produit</span>].<span class="fn">self</span>, <span class="nm">from</span>: donnees)
+        } <span class="kw">catch</span> {
+            messageErreur = <span class="st">"Lecture impossible : \(error.localizedDescription)"</span>
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="rechercher"><h2><span class="n">5</span>Rechercher</h2>
+<div class="notion"><p>On ne supprime rien pendant une recherche. On calcule plutôt une version filtrée de la liste, et l'originale reste intacte.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">CatalogueView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> catalogue = <span class="ty">Catalogue</span>()
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> recherche = <span class="st">""</span>
+
+    <span class="kw">private</span> <span class="kw">var</span> <span class="nm">resultats</span>: [<span class="ty">Produit</span>] {
+        <span class="kw">guard</span> !recherche.<span class="fn">isEmpty</span> <span class="kw">else</span> { <span class="kw">return</span> catalogue.<span class="fn">produits</span> }
+        <span class="kw">return</span> catalogue.<span class="fn">produits</span>.<span class="fn">filter</span> {
+            $<span class="nb">0</span>.<span class="fn">nom</span>.<span class="fn">localizedStandardContains</span>(recherche)
+        }
+    }
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">NavigationStack</span> {
+            <span class="ty">List</span>(resultats) { produit <span class="kw">in</span>
+                <span class="ty">RangeeProduit</span>(<span class="nm">produit</span>: produit)
+            }
+            .<span class="fn">overlay</span> {
+                <span class="kw">if</span> <span class="kw">let</span> message = catalogue.<span class="fn">messageErreur</span> {
+                    <span class="ty">ContentUnavailableView</span>(
+                        <span class="st">"Erreur"</span>,
+                        <span class="nm">systemImage</span>: <span class="st">"exclamationmark.triangle"</span>,
+                        <span class="nm">description</span>: <span class="ty">Text</span>(message)
+                    )
+                } <span class="kw">else</span> <span class="kw">if</span> resultats.<span class="fn">isEmpty</span> &amp;&amp; !recherche.<span class="fn">isEmpty</span> {
+                    <span class="ty">ContentUnavailableView</span>.<span class="fn">search</span>(<span class="nm">text</span>: recherche)
+                }
+            }
+            .<span class="fn">navigationTitle</span>(<span class="st">"Catalogue"</span>)
+            .<span class="fn">searchable</span>(<span class="nm">text</span>: $recherche, <span class="nm">prompt</span>: <span class="st">"Chercher un produit"</span>)
+            .<span class="fn">onAppear</span> { catalogue.<span class="fn">charger</span>() }
+        }
+    }
+}</code></pre></div>
+<div class="note tip"><strong>Conseil.</strong> <code>localizedStandardContains</code> ignore les accents et les majuscules : « montreal » trouve « Montréal ».</div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">6</span>Laboratoire : le répertoire</h2>
+<ol class="steps"><li><div>Créez un fichier <code>contacts.json</code> d'au moins dix personnes fictives : nom, ville et courriel.</div></li><li><div>Affichez-les dans une liste, groupées par ville avec <code>Section</code>.</div></li><li><div>Ajoutez une barre de recherche sur le nom.</div></li><li><div>Permettez la suppression par glissement.</div></li><li><div>Affichez <code>ContentUnavailableView</code> quand la recherche ne donne rien.</div></li></ol>
+<p><strong>Critères de réussite :</strong> la liste vient du fichier JSON, un JSON invalide affiche un message au lieu de faire planter l'application, et la suppression touche la bonne personne même pendant une recherche.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">7</span>Vérifiez votre compréhension</h2>
+<details><summary>Pourquoi une liste exige-t-elle un identifiant pour chaque élément?</summary><p>Pour savoir quelle rangée a été ajoutée, déplacée ou retirée, et pour animer le bon changement.</p></details>
+<details><summary>Que fait <code>Codable</code>?</summary><p>Il permet de convertir un type Swift en JSON, et l'inverse, sans écrire la conversion à la main.</p></details>
+<details><summary>Pourquoi calculer <code>resultats</code> au lieu de modifier <code>produits</code>?</summary><p>Pour conserver la liste complète. Quand la recherche est effacée, tout réapparaît.</p></details>
+</section><div class="done e2"><div><strong>Évaluation formative n° 3 : Les listes</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="07" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="06.html"><small>Précédent</small>Scènes et mises en page</a><a class="nx" href="08.html"><small>Suivant</small>Applications à plusieurs scènes</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#une-premiere-liste">Une première liste</a></li><li><a href="#sections">Sections</a></li><li><a href="#ajouter-supprimer-reordonner">Ajouter, supprimer, réordonner</a></li><li><a href="#charger-une-source-de-donnees">Charger une source de données</a></li><li><a href="#rechercher">Rechercher</a></li><li><a href="#laboratoire">Laboratoire : le répertoire</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

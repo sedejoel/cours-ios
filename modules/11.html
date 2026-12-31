@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dessiner des objets graphiques – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11" aria-current="page"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e3"><div class="mh e3"><span class="big" aria-hidden="true">11</span><div><p class="crumb">Étape 3, module 11</p><h1>Dessiner des objets graphiques</h1><p class="lead">Tracer des lignes, des courbes et des polygones, créer ses propres formes et les manipuler dans une vue.</p><ul class="pills"><li>Path</li><li>Shape</li><li>Canvas</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>utiliser les formes prédéfinies;</li><li>tracer des lignes, des courbes et des polygones;</li><li>créer une forme réutilisable qui s'adapte à sa taille;</li><li>transformer un objet et dessiner avec <code>Canvas</code>.</li></ul>
+</section>
+<section id="le-systeme-de-coordonnees"><h2><span class="n">1</span>Le système de coordonnées</h2>
+<div class="notion"><p>Imaginez une feuille quadrillée dont le zéro est en haut à gauche. Vers la droite, <code>x</code> augmente. Vers le bas, <code>y</code> augmente aussi : c'est l'inverse du graphique vu en mathématiques.</p></div>
+<div class="code"><div class="code-h"><span>Texte</span></div><pre tabindex="0"><code>(0, 0) ────────────► x
+  │
+  │      • (120, 60)
+  ▼
+  y</code></pre></div>
+</section>
+<section id="formes-predefinies"><h2><span class="n">2</span>Formes prédéfinies</h2>
+<div class="notion"><p>Avant de dessiner à la main, regardez dans la boîte à outils : rectangles, cercles, ellipses et capsules existent déjà. Chacune peut être remplie ou seulement tracée.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">20</span>) {
+    <span class="ty">Rectangle</span>()
+        .<span class="fn">fill</span>(.<span class="fn">blue</span>)
+        .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">160</span>, <span class="nm">height</span>: <span class="nb">60</span>)
+
+    <span class="ty">RoundedRectangle</span>(<span class="nm">cornerRadius</span>: <span class="nb">16</span>)
+        .<span class="fn">stroke</span>(.<span class="fn">orange</span>, <span class="nm">lineWidth</span>: <span class="nb">4</span>)
+        .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">160</span>, <span class="nm">height</span>: <span class="nb">60</span>)
+
+    <span class="ty">Ellipse</span>()
+        .<span class="fn">fill</span>(.<span class="fn">linearGradient</span>(<span class="nm">colors</span>: [.<span class="fn">pink</span>, .<span class="fn">purple</span>], <span class="nm">startPoint</span>: .<span class="fn">leading</span>, <span class="nm">endPoint</span>: .<span class="fn">trailing</span>))
+        .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">160</span>, <span class="nm">height</span>: <span class="nb">80</span>)
+
+    <span class="ty">Circle</span>()
+        .<span class="fn">trim</span>(<span class="nm">from</span>: <span class="nb">0</span>, <span class="nm">to</span>: <span class="nb">0.75</span>)
+        .<span class="fn">stroke</span>(.<span class="fn">green</span>, <span class="nm">style</span>: <span class="ty">StrokeStyle</span>(<span class="nm">lineWidth</span>: <span class="nb">8</span>, <span class="nm">lineCap</span>: .<span class="fn">round</span>))
+        .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">80</span>, <span class="nm">height</span>: <span class="nb">80</span>)
+}</code></pre></div>
+<figure class="phone"><div class="screen"><svg viewBox="0 0 200 300" class="p-svg" role="img" aria-label="Rectangle plein, rectangle arrondi, ellipse et arc de cercle"><rect x="20" y="10" width="160" height="50" fill="#0a84ff"/><rect x="22" y="80" width="156" height="50" rx="14" fill="none" stroke="#ff9500" stroke-width="4"/><ellipse cx="100" cy="185" rx="80" ry="34" fill="#c44bc0"/><circle cx="100" cy="260" r="30" fill="none" stroke="#30b158" stroke-width="7" stroke-linecap="round" stroke-dasharray="141 48"/></svg></div><figcaption>Résultat attendu (illustration)</figcaption></figure>
+</section>
+<section id="lignes-et-polygones"><h2><span class="n">3</span>Lignes et polygones</h2>
+<div class="notion"><p><code>Path</code> est un crayon que l'on dirige : on le pose à un endroit, puis on trace jusqu'au suivant. <code>closeSubpath</code> revient au point de départ pour fermer la figure.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">TriangleView</span>: <span class="ty">View</span> {
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Path</span> { chemin <span class="kw">in</span>
+            chemin.<span class="fn">move</span>(<span class="nm">to</span>: <span class="ty">CGPoint</span>(<span class="nm">x</span>: <span class="nb">100</span>, <span class="nm">y</span>: <span class="nb">20</span>))
+            chemin.<span class="fn">addLine</span>(<span class="nm">to</span>: <span class="ty">CGPoint</span>(<span class="nm">x</span>: <span class="nb">180</span>, <span class="nm">y</span>: <span class="nb">160</span>))
+            chemin.<span class="fn">addLine</span>(<span class="nm">to</span>: <span class="ty">CGPoint</span>(<span class="nm">x</span>: <span class="nb">20</span>, <span class="nm">y</span>: <span class="nb">160</span>))
+            chemin.<span class="fn">closeSubpath</span>()
+        }
+        .<span class="fn">stroke</span>(.<span class="fn">red</span>, <span class="nm">style</span>: <span class="ty">StrokeStyle</span>(<span class="nm">lineWidth</span>: <span class="nb">4</span>, <span class="nm">lineJoin</span>: .<span class="fn">round</span>))
+        .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">200</span>, <span class="nm">height</span>: <span class="nb">180</span>)
+    }
+}</code></pre></div>
+</section>
+<section id="courbes"><h2><span class="n">4</span>Courbes</h2>
+<div class="notion"><p>Une courbe de Bézier est un fil tendu entre deux points, attiré par un aimant : le point de contrôle. Avec un aimant, la courbe est quadratique. Avec deux, elle est cubique et peut dessiner un S.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">VaguesView</span>: <span class="ty">View</span> {
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Path</span> { chemin <span class="kw">in</span>
+            chemin.<span class="fn">move</span>(<span class="nm">to</span>: <span class="ty">CGPoint</span>(<span class="nm">x</span>: <span class="nb">0</span>, <span class="nm">y</span>: <span class="nb">80</span>))
+            chemin.<span class="fn">addQuadCurve</span>(
+                <span class="nm">to</span>: <span class="ty">CGPoint</span>(<span class="nm">x</span>: <span class="nb">150</span>, <span class="nm">y</span>: <span class="nb">80</span>),
+                <span class="nm">control</span>: <span class="ty">CGPoint</span>(<span class="nm">x</span>: <span class="nb">75</span>, <span class="nm">y</span>: <span class="nb">0</span>)
+            )
+            chemin.<span class="fn">addCurve</span>(
+                <span class="nm">to</span>: <span class="ty">CGPoint</span>(<span class="nm">x</span>: <span class="nb">300</span>, <span class="nm">y</span>: <span class="nb">80</span>),
+                <span class="nm">control1</span>: <span class="ty">CGPoint</span>(<span class="nm">x</span>: <span class="nb">200</span>, <span class="nm">y</span>: <span class="nb">180</span>),
+                <span class="nm">control2</span>: <span class="ty">CGPoint</span>(<span class="nm">x</span>: <span class="nb">250</span>, <span class="nm">y</span>: -<span class="nb">20</span>)
+            )
+        }
+        .<span class="fn">stroke</span>(.<span class="fn">blue</span>, <span class="nm">lineWidth</span>: <span class="nb">5</span>)
+        .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">300</span>, <span class="nm">height</span>: <span class="nb">160</span>)
+    }
+}</code></pre></div>
+</section>
+<section id="creer-une-forme-reutilisable"><h2><span class="n">5</span>Créer une forme réutilisable</h2>
+<div class="notion"><p>Un <code>Path</code> aux coordonnées fixes ne change pas de taille. Une <code>Shape</code> reçoit un rectangle et calcule ses points à partir de celui-ci : la même étoile convient à une icône ou à un écran entier.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">Polygone</span>: <span class="ty">Shape</span> {
+    <span class="kw">let</span> <span class="nm">cotes</span>: <span class="ty">Int</span>
+
+    <span class="kw">func</span> <span class="fn">path</span>(<span class="kw">in</span> <span class="nm">rect</span>: <span class="ty">CGRect</span>) -&gt; <span class="ty">Path</span> {
+        <span class="kw">let</span> centre = <span class="ty">CGPoint</span>(<span class="nm">x</span>: rect.<span class="fn">midX</span>, <span class="nm">y</span>: rect.<span class="fn">midY</span>)
+        <span class="kw">let</span> rayon = <span class="fn">min</span>(rect.<span class="fn">width</span>, rect.<span class="fn">height</span>) / <span class="nb">2</span>
+        <span class="kw">var</span> chemin = <span class="ty">Path</span>()
+
+        <span class="kw">for</span> index <span class="kw">in</span> <span class="nb">0</span>..&lt;cotes {
+            <span class="kw">let</span> angle = (<span class="ty">Double</span>(index) / <span class="ty">Double</span>(cotes)) * <span class="nb">2</span> * .<span class="fn">pi</span> - .<span class="fn">pi</span> / <span class="nb">2</span>
+            <span class="kw">let</span> point = <span class="ty">CGPoint</span>(
+                <span class="nm">x</span>: centre.<span class="fn">x</span> + rayon * <span class="fn">cos</span>(angle),
+                <span class="nm">y</span>: centre.<span class="fn">y</span> + rayon * <span class="fn">sin</span>(angle)
+            )
+            <span class="kw">if</span> index == <span class="nb">0</span> {
+                chemin.<span class="fn">move</span>(<span class="nm">to</span>: point)
+            } <span class="kw">else</span> {
+                chemin.<span class="fn">addLine</span>(<span class="nm">to</span>: point)
+            }
+        }
+        chemin.<span class="fn">closeSubpath</span>()
+        <span class="kw">return</span> chemin
+    }
+}
+
+<span class="at">#Preview</span> {
+    <span class="ty">HStack</span> {
+        <span class="ty">Polygone</span>(<span class="nm">cotes</span>: <span class="nb">3</span>).<span class="fn">fill</span>(.<span class="fn">green</span>)
+        <span class="ty">Polygone</span>(<span class="nm">cotes</span>: <span class="nb">5</span>).<span class="fn">fill</span>(.<span class="fn">orange</span>)
+        <span class="ty">Polygone</span>(<span class="nm">cotes</span>: <span class="nb">8</span>).<span class="fn">fill</span>(.<span class="fn">purple</span>)
+    }
+    .<span class="fn">padding</span>()
+}</code></pre></div>
+</section>
+<section id="manipuler-un-objet"><h2><span class="n">6</span>Manipuler un objet</h2>
+<div class="notion"><p>Les transformations s'appliquent dans l'ordre. Tourner puis déplacer ne donne pas le même résultat que déplacer puis tourner, comme pivoter avant ou après avoir fait un pas.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">FormeInteractive</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> cotes = <span class="nb">6.0</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> angle = <span class="nb">0.0</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> taille = <span class="nb">1.0</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span> {
+            <span class="ty">Polygone</span>(<span class="nm">cotes</span>: <span class="ty">Int</span>(cotes))
+                .<span class="fn">fill</span>(.<span class="fn">teal</span>)
+                .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">200</span>, <span class="nm">height</span>: <span class="nb">200</span>)
+                .<span class="fn">rotationEffect</span>(.<span class="fn">degrees</span>(angle))
+                .<span class="fn">scaleEffect</span>(taille)
+
+            <span class="ty">Form</span> {
+                <span class="ty">Slider</span>(<span class="nm">value</span>: $cotes, <span class="kw">in</span>: <span class="nb">3</span>...<span class="nb">12</span>, <span class="nm">step</span>: <span class="nb">1</span>) { <span class="ty">Text</span>(<span class="st">"Côtés"</span>) }
+                <span class="ty">Slider</span>(<span class="nm">value</span>: $angle, <span class="kw">in</span>: <span class="nb">0</span>...<span class="nb">360</span>) { <span class="ty">Text</span>(<span class="st">"Angle"</span>) }
+                <span class="ty">Slider</span>(<span class="nm">value</span>: $taille, <span class="kw">in</span>: <span class="nb">0.5</span>...<span class="nb">1.5</span>) { <span class="ty">Text</span>(<span class="st">"Taille"</span>) }
+            }
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="dessiner-beaucoup-avec-canvas"><h2><span class="n">7</span>Dessiner beaucoup avec Canvas</h2>
+<div class="notion"><p>Chaque forme SwiftUI est une vue avec sa propre gestion. Pour des centaines d'éléments, <code>Canvas</code> offre une seule grande toile, beaucoup plus légère.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">GraphiqueBarres</span>: <span class="ty">View</span> {
+    <span class="kw">let</span> ventes = [<span class="nb">40.0</span>, <span class="nb">75.0</span>, <span class="nb">55.0</span>, <span class="nb">90.0</span>, <span class="nb">65.0</span>]
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Canvas</span> { contexte, taille <span class="kw">in</span>
+            <span class="kw">let</span> largeur = taille.<span class="fn">width</span> / <span class="ty">CGFloat</span>(ventes.<span class="fn">count</span>)
+            <span class="kw">for</span> (index, valeur) <span class="kw">in</span> ventes.<span class="fn">enumerated</span>() {
+                <span class="kw">let</span> hauteur = taille.<span class="fn">height</span> * valeur / <span class="nb">100</span>
+                <span class="kw">let</span> barre = <span class="ty">CGRect</span>(
+                    <span class="nm">x</span>: <span class="ty">CGFloat</span>(index) * largeur + <span class="nb">6</span>,
+                    <span class="nm">y</span>: taille.<span class="fn">height</span> - hauteur,
+                    <span class="nm">width</span>: largeur - <span class="nb">12</span>,
+                    <span class="nm">height</span>: hauteur
+                )
+                contexte.<span class="fn">fill</span>(<span class="ty">Path</span>(<span class="nm">roundedRect</span>: barre, <span class="nm">cornerRadius</span>: <span class="nb">6</span>), <span class="nm">with</span>: .<span class="fn">color</span>(.<span class="fn">indigo</span>))
+            }
+        }
+        .<span class="fn">frame</span>(<span class="nm">height</span>: <span class="nb">200</span>)
+        .<span class="fn">padding</span>()
+        .<span class="fn">accessibilityLabel</span>(<span class="st">"Ventes de la semaine, maximum de 90 le jeudi"</span>)
+    }
+}</code></pre></div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">8</span>Laboratoire : l'atelier de dessin</h2>
+<ol class="steps"><li><div>Créez une zone de dessin : un <code>DragGesture</code> ajoute des points à un trait, et chaque trait est dessiné dans un <code>Canvas</code>.</div></li><li><div>Offrez le choix de la couleur et de l'épaisseur.</div></li><li><div>Ajoutez les boutons « Annuler le dernier trait » et « Tout effacer ».</div></li><li><div>Créez une forme <code>Etoile</code> conforme à <code>Shape</code>, dont le nombre de branches est réglable.</div></li><li><div>Permettez de déposer une étoile sur le dessin par un toucher.</div></li></ol>
+<p><strong>Critères de réussite :</strong> les traits conservent leur couleur d'origine, l'annulation retire un trait complet et l'étoile garde ses proportions dans un cadre rectangulaire.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">9</span>Vérifiez votre compréhension</h2>
+<details><summary>Dans quelle direction augmente <code>y</code>?</summary><p>Vers le bas de l'écran.</p></details>
+<details><summary>Quel est l'avantage d'une <code>Shape</code> sur un <code>Path</code> aux coordonnées fixes?</summary><p>La forme reçoit son rectangle et s'adapte à toutes les tailles.</p></details>
+<details><summary>Quand choisir <code>Canvas</code>?</summary><p>Quand il y a beaucoup d'éléments à dessiner et qu'ils n'ont pas besoin d'interactions individuelles.</p></details>
+</section><div class="done e3"><div><strong>Évaluation formative n° 2 : Programmation d'objets graphiques</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="11" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="10.html"><small>Précédent</small>Animer l'interface</a><a class="nx" href="12.html"><small>Suivant</small>Conserver les données avec SwiftData</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#le-systeme-de-coordonnees">Le système de coordonnées</a></li><li><a href="#formes-predefinies">Formes prédéfinies</a></li><li><a href="#lignes-et-polygones">Lignes et polygones</a></li><li><a href="#courbes">Courbes</a></li><li><a href="#creer-une-forme-reutilisable">Créer une forme réutilisable</a></li><li><a href="#manipuler-un-objet">Manipuler un objet</a></li><li><a href="#dessiner-beaucoup-avec-canvas">Dessiner beaucoup avec Canvas</a></li><li><a href="#laboratoire">Laboratoire : l'atelier de dessin</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

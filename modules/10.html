@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animer l&#x27;interface – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10" aria-current="page"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e3"><div class="mh e3"><span class="big" aria-hidden="true">10</span><div><p class="crumb">Étape 3, module 10</p><h1>Animer l'interface</h1><p class="lead">Donner vie aux éléments avec des animations d'état, des transitions et des séquences, sans nuire à l'accessibilité.</p><ul class="pills"><li>withAnimation</li><li>Transitions</li><li>PhaseAnimator</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>animer un changement d'état;</li><li>choisir une courbe et une durée;</li><li>animer l'apparition et la disparition d'une vue;</li><li>enchaîner plusieurs phases;</li><li>respecter le réglage « Réduire les animations ».</li></ul>
+</section>
+<section id="animer-un-changement-d-etat"><h2><span class="n">1</span>Animer un changement d'état</h2>
+<div class="notion"><p>On n'anime pas un objet, on anime un changement. Vous donnez l'état de départ et l'état d'arrivée, et SwiftUI dessine toutes les images entre les deux.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">AmpouleView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> allumee = <span class="nb">false</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">30</span>) {
+            <span class="ty">Image</span>(<span class="nm">systemName</span>: allumee ? <span class="st">"lightbulb.fill"</span> : <span class="st">"lightbulb"</span>)
+                .<span class="fn">font</span>(.<span class="fn">system</span>(<span class="nm">size</span>: <span class="nb">80</span>))
+                .<span class="fn">foregroundStyle</span>(allumee ? .<span class="fn">yellow</span> : .<span class="fn">gray</span>)
+                .<span class="fn">scaleEffect</span>(allumee ? <span class="nb">1.3</span> : <span class="nb">1</span>)
+
+            <span class="ty">Button</span>(allumee ? <span class="st">"Éteindre"</span> : <span class="st">"Allumer"</span>) {
+                <span class="fn">withAnimation</span>(.<span class="fn">bouncy</span>) {
+                    allumee.<span class="fn">toggle</span>()
+                }
+            }
+            .<span class="fn">buttonStyle</span>(.<span class="fn">borderedProminent</span>)
+        }
+    }
+}</code></pre></div>
+<h3>Deux façons de faire</h3>
+<div class="notion"><p><code>withAnimation</code> anime tout ce que provoque une action. Le modificateur <code>.animation</code> surveille une seule valeur, sur une seule vue. Le premier est un projecteur, le second une lampe de lecture.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">BarreProgression</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> progres = <span class="nb">0.2</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span>(<span class="nm">alignment</span>: .<span class="fn">leading</span>, <span class="nm">spacing</span>: <span class="nb">16</span>) {
+            <span class="ty">Capsule</span>()
+                .<span class="fn">fill</span>(.<span class="fn">green</span>)
+                .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">280</span> * progres, <span class="nm">height</span>: <span class="nb">16</span>)
+                .<span class="fn">animation</span>(.<span class="fn">easeInOut</span>(<span class="nm">duration</span>: <span class="nb">0.5</span>), <span class="nm">value</span>: progres)
+
+            <span class="ty">Button</span>(<span class="st">"Avancer"</span>) {
+                progres = progres &lt; <span class="nb">1</span> ? <span class="fn">min</span>(progres + <span class="nb">0.2</span>, <span class="nb">1</span>) : <span class="nb">0.2</span>
+            }
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="choisir-une-courbe"><h2><span class="n">2</span>Choisir une courbe</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th>Courbe</th><th>Sensation</th><th>Usage</th></tr></thead><tbody><tr><td><code>.linear</code></td><td>Vitesse constante</td><td>Rotation continue</td></tr><tr><td><code>.easeInOut</code></td><td>Départ et arrivée en douceur</td><td>Déplacement simple</td></tr><tr><td><code>.smooth</code></td><td>Ressort sans rebond</td><td>Changement de disposition</td></tr><tr><td><code>.snappy</code></td><td>Ressort rapide</td><td>Réponse à un toucher</td></tr><tr><td><code>.bouncy</code></td><td>Ressort avec rebond</td><td>Moment ludique</td></tr></tbody></table></div>
+<div class="note tip"><strong>Conseil.</strong> Une animation d'interface dure en général de 0,2 à 0,5 seconde. Au-delà, elle ralentit la personne.</div>
+</section>
+<section id="transitions"><h2><span class="n">3</span>Transitions</h2>
+<div class="notion"><p>Une vue ajoutée ou retirée n'a pas d'état « avant » à animer. La transition précise donc comment elle entre et comment elle sort.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">MessageView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> visible = <span class="nb">false</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span> {
+            <span class="ty">Button</span>(<span class="st">"Afficher ou masquer"</span>) {
+                <span class="fn">withAnimation</span>(.<span class="fn">snappy</span>) { visible.<span class="fn">toggle</span>() }
+            }
+
+            <span class="kw">if</span> visible {
+                <span class="ty">Label</span>(<span class="st">"Article ajouté au panier"</span>, <span class="nm">systemImage</span>: <span class="st">"checkmark.circle.fill"</span>)
+                    .<span class="fn">padding</span>()
+                    .<span class="fn">background</span>(.<span class="fn">green</span>.<span class="fn">opacity</span>(<span class="nb">0.2</span>), <span class="kw">in</span>: .<span class="fn">capsule</span>)
+                    .<span class="fn">transition</span>(.<span class="fn">asymmetric</span>(
+                        <span class="nm">insertion</span>: .<span class="fn">move</span>(<span class="nm">edge</span>: .<span class="fn">top</span>).<span class="fn">combined</span>(<span class="nm">with</span>: .<span class="fn">opacity</span>),
+                        <span class="nm">removal</span>: .<span class="fn">opacity</span>
+                    ))
+            }
+            <span class="ty">Spacer</span>()
+        }
+        .<span class="fn">padding</span>()
+    }
+}</code></pre></div>
+</section>
+<section id="relier-deux-vues"><h2><span class="n">4</span>Relier deux vues</h2>
+<div class="notion"><p><code>matchedGeometryEffect</code> indique à SwiftUI que deux vues sont en fait la même, vue à deux endroits. Au lieu de disparaître et de réapparaître, l'élément voyage.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">SelecteurView</span>: <span class="ty">View</span> {
+    <span class="kw">let</span> options = [<span class="st">"Jour"</span>, <span class="st">"Semaine"</span>, <span class="st">"Mois"</span>]
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> choix = <span class="st">"Jour"</span>
+    <span class="at">@Namespace</span> <span class="kw">private</span> <span class="kw">var</span> espace
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">HStack</span> {
+            <span class="ty">ForEach</span>(options, <span class="nm">id</span>: \.<span class="fn">self</span>) { option <span class="kw">in</span>
+                <span class="ty">Button</span>(option) {
+                    <span class="fn">withAnimation</span>(.<span class="fn">snappy</span>) { choix = option }
+                }
+                .<span class="fn">foregroundStyle</span>(choix == option ? .<span class="fn">white</span> : .<span class="fn">primary</span>)
+                .<span class="fn">padding</span>(.<span class="fn">horizontal</span>, <span class="nb">16</span>)
+                .<span class="fn">padding</span>(.<span class="fn">vertical</span>, <span class="nb">8</span>)
+                .<span class="fn">background</span> {
+                    <span class="kw">if</span> choix == option {
+                        <span class="ty">Capsule</span>()
+                            .<span class="fn">fill</span>(.<span class="fn">blue</span>)
+                            .<span class="fn">matchedGeometryEffect</span>(<span class="nm">id</span>: <span class="st">"fond"</span>, <span class="kw">in</span>: espace)
+                    }
+                }
+            }
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="enchainer-des-phases"><h2><span class="n">5</span>Enchaîner des phases</h2>
+<div class="notion"><p><code>PhaseAnimator</code> parcourt une liste d'étapes, comme les images d'un folioscope. On décrit l'apparence de chaque étape et SwiftUI s'occupe de les relier.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">ClocheView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> alertes = <span class="nb">0</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">24</span>) {
+            <span class="ty">Image</span>(<span class="nm">systemName</span>: <span class="st">"bell.fill"</span>)
+                .<span class="fn">font</span>(.<span class="fn">system</span>(<span class="nm">size</span>: <span class="nb">60</span>))
+                .<span class="fn">phaseAnimator</span>([<span class="nb">0.0</span>, -<span class="nb">20.0</span>, <span class="nb">20.0</span>, -<span class="nb">10.0</span>], <span class="nm">trigger</span>: alertes) { vue, angle <span class="kw">in</span>
+                    vue.<span class="fn">rotationEffect</span>(.<span class="fn">degrees</span>(angle), <span class="nm">anchor</span>: .<span class="fn">top</span>)
+                } <span class="nm">animation</span>: { _ <span class="kw">in</span>
+                    .<span class="fn">easeInOut</span>(<span class="nm">duration</span>: <span class="nb">0.12</span>)
+                }
+            <span class="ty">Button</span>(<span class="st">"Sonner"</span>) { alertes += <span class="nb">1</span> }
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="respecter-les-preferences"><h2><span class="n">6</span>Respecter les préférences</h2>
+<div class="notion"><p>Les mouvements amples peuvent causer des étourdissements. iOS offre un réglage pour les réduire, et une bonne application l'écoute.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">CarteAnimee</span>: <span class="ty">View</span> {
+    <span class="at">@Environment</span>(\.<span class="fn">accessibilityReduceMotion</span>) <span class="kw">private</span> <span class="kw">var</span> reduire
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> ouverte = <span class="nb">false</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Text</span>(<span class="st">"Détails"</span>)
+            .<span class="fn">frame</span>(<span class="nm">width</span>: <span class="nb">200</span>, <span class="nm">height</span>: ouverte ? <span class="nb">200</span> : <span class="nb">60</span>)
+            .<span class="fn">background</span>(.<span class="fn">orange</span>.<span class="fn">opacity</span>(<span class="nb">0.3</span>), <span class="kw">in</span>: .<span class="fn">rect</span>(<span class="nm">cornerRadius</span>: <span class="nb">16</span>))
+            .<span class="fn">onTapGesture</span> {
+                <span class="fn">withAnimation</span>(reduire ? <span class="nb">nil</span> : .<span class="fn">bouncy</span>) {
+                    ouverte.<span class="fn">toggle</span>()
+                }
+            }
+    }
+}</code></pre></div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">7</span>Laboratoire : la météo animée</h2>
+<ol class="steps"><li><div>Affichez une scène avec un ciel, un soleil et un nuage (SF Symbols et dégradés).</div></li><li><div>Un bouton alterne entre jour et nuit : le ciel change de couleur, le soleil descend et la lune monte.</div></li><li><div>Le nuage traverse l'écran en continu avec <code>.linear</code> et <code>repeatForever(autoreverses: false)</code>.</div></li><li><div>Un bandeau « Bonne nuit » entre et sort avec une transition.</div></li><li><div>Désactivez les mouvements amples quand « Réduire les animations » est activé.</div></li></ol>
+<p><strong>Critères de réussite :</strong> aucun saut brusque quand on appuie rapidement plusieurs fois et comportement vérifié avec le réglage d'accessibilité.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">8</span>Vérifiez votre compréhension</h2>
+<details><summary>Pourquoi <code>.animation</code> demande-t-il un paramètre <code>value</code>?</summary><p>Pour animer seulement quand cette valeur change, et non à chaque mise à jour de la vue.</p></details>
+<details><summary>Quand faut-il une transition plutôt qu'une animation?</summary><p>Quand la vue est ajoutée à l'écran ou en est retirée.</p></details>
+<details><summary>Que fait <code>withAnimation(nil)</code>?</summary><p>Il applique le changement immédiatement, sans animation.</p></details>
+</section><div class="done e3"><div><strong>Évaluation formative n° 1 : Animations dans une scène</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="10" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="09.html"><small>Précédent</small>Les gestes</a><a class="nx" href="11.html"><small>Suivant</small>Dessiner des objets graphiques</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#animer-un-changement-d-etat">Animer un changement d'état</a></li><li><a href="#choisir-une-courbe">Choisir une courbe</a></li><li><a href="#transitions">Transitions</a></li><li><a href="#relier-deux-vues">Relier deux vues</a></li><li><a href="#enchainer-des-phases">Enchaîner des phases</a></li><li><a href="#respecter-les-preferences">Respecter les préférences</a></li><li><a href="#laboratoire">Laboratoire : la météo animée</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

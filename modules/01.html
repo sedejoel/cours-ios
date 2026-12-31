@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Découvrir Xcode – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01" aria-current="page"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e1"><div class="mh e1"><span class="big" aria-hidden="true">1</span><div><p class="crumb">Étape 1, module 1</p><h1>Découvrir Xcode</h1><p class="lead">Installer l'environnement de développement, faire le tour de Xcode et lancer une première application dans le simulateur.</p><ul class="pills"><li>Xcode</li><li>Simulateur</li><li>Aperçu</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>installer Xcode et un simulateur iOS;</li><li>reconnaître les grandes zones de la fenêtre de Xcode;</li><li>créer, compiler et exécuter une application;</li><li>tester l'application sur un iPhone virtuel.</li></ul>
+</section>
+<section id="installer-xcode"><h2><span class="n">1</span>Installer Xcode</h2>
+<div class="notion"><p>Xcode est l'atelier complet du développeur Apple : l'éditeur, le compilateur, le simulateur et les outils de débogage sont réunis dans une seule application. Rien d'autre n'est nécessaire pour ce cours.</p></div>
+<p>Avant de télécharger, vérifiez votre Mac dans le menu Apple, puis <strong>À propos de ce Mac</strong>.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th>Votre Mac</th><th>Version à installer</th><th>macOS requis</th></tr></thead><tbody><tr><td>Puce Apple (M1 ou plus récente)</td><td>Xcode 27</td><td>macOS Tahoe 26.6 ou plus récent</td></tr><tr><td>Processeur Intel</td><td>Xcode 26.6</td><td>macOS Tahoe 26.2 ou plus récent</td></tr></tbody></table></div>
+<div class="note warn"><strong>Attention.</strong> Xcode 27 ne s'installe pas sur un Mac Intel, et seuls quelques modèles Intel acceptent macOS Tahoe. Les anciennes versions se téléchargent sur le site des développeurs Apple, avec un compte Apple gratuit.</div>
+<ol class="steps"><li><div>Ouvrez l'App Store sur votre Mac et cherchez <strong>Xcode</strong>.</div></li><li><div>Cliquez sur <strong>Obtenir</strong>, puis sur <strong>Installer</strong>. Le téléchargement est volumineux : prévoyez une bonne connexion et plusieurs dizaines de gigaoctets libres.</div></li><li><div>Ouvrez Xcode et acceptez la licence.</div></li><li><div>Quand Xcode propose les plateformes à installer, cochez <strong>iOS</strong>. C'est ce qui ajoute le simulateur.</div></li></ol>
+<p><a href="https://developer.apple.com/support/xcode/" target="_blank" rel="noopener">Configuration requise pour chaque version de Xcode</a></p>
+</section>
+<section id="creer-un-premier-projet"><h2><span class="n">2</span>Créer un premier projet</h2>
+<div class="notion"><p>Un projet Xcode est un dossier qui regroupe le code, les images et les réglages d'une application. Le modèle « App » fournit une application minimale qui fonctionne déjà : on part toujours de quelque chose qui marche.</p></div>
+<ol class="steps"><li><div>Choisissez <strong>File → New → Project…</strong></div></li><li><div>Dans l'onglet <strong>iOS</strong>, sélectionnez <strong>App</strong>, puis <strong>Next</strong>.</div></li><li><div>Nommez le projet <code>Bonjour</code>.</div></li><li><div>Dans <strong>Organization Identifier</strong>, écrivez un identifiant inversé, par exemple <code>ca.alicetremblay</code>.</div></li><li><div>Vérifiez que l'interface est <strong>SwiftUI</strong> et que le langage est <strong>Swift</strong>.</div></li><li><div>Choisissez un dossier, puis cliquez sur <strong>Create</strong>.</div></li></ol>
+</section>
+<section id="visiter-la-fenetre"><h2><span class="n">3</span>Visiter la fenêtre</h2>
+<div class="notion"><p>La fenêtre de Xcode se lit comme un bureau : les dossiers à gauche, la feuille de travail au centre, les réglages à droite et les messages en bas.</p></div>
+<div class="tw" tabindex="0"><table><thead><tr><th>Zone</th><th>Position</th><th>Rôle</th></tr></thead><tbody><tr><td>Navigateur</td><td>Gauche</td><td>Parcourir les fichiers, les erreurs et les recherches</td></tr><tr><td>Éditeur</td><td>Centre</td><td>Écrire le code</td></tr><tr><td>Canevas</td><td>À droite du code</td><td>Voir l'aperçu de l'interface en direct</td></tr><tr><td>Inspecteur</td><td>Droite</td><td>Modifier les propriétés de l'élément sélectionné</td></tr><tr><td>Zone de débogage</td><td>Bas</td><td>Lire les messages de la console</td></tr></tbody></table></div>
+</section>
+<section id="executer-l-application"><h2><span class="n">4</span>Exécuter l'application</h2>
+<div class="notion"><p>Compiler, c'est traduire le code Swift en instructions que l'iPhone comprend. Le simulateur joue ensuite le rôle d'un vrai téléphone, à l'écran de votre Mac.</p></div>
+<p>Ouvrez <code>ContentView.swift</code> et remplacez son contenu :</p>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+
+<span class="kw">struct</span> <span class="ty">ContentView</span>: <span class="ty">View</span> {
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">12</span>) {
+            <span class="ty">Image</span>(<span class="nm">systemName</span>: <span class="st">"hand.wave.fill"</span>)
+                .<span class="fn">font</span>(.<span class="fn">largeTitle</span>)
+                .<span class="fn">foregroundStyle</span>(.<span class="fn">orange</span>)
+            <span class="ty">Text</span>(<span class="st">"Bonjour, Ottawa!"</span>)
+                .<span class="fn">font</span>(.<span class="fn">title</span>)
+        }
+        .<span class="fn">padding</span>()
+    }
+}
+
+<span class="at">#Preview</span> {
+    <span class="ty">ContentView</span>()
+}</code></pre></div>
+<figure class="phone"><div class="screen"><div class="p-center"><span class="p-ico">👋</span><b class="p-h">Bonjour, Ottawa!</b></div></div><figcaption>Résultat attendu (illustration)</figcaption></figure>
+<ol class="steps"><li><div>Dans la barre du haut, choisissez un appareil, par exemple un iPhone.</div></li><li><div>Appuyez sur <strong>⌘R</strong> ou sur le bouton ▶.</div></li><li><div>Attendez le démarrage du simulateur. Le premier lancement est toujours le plus long.</div></li><li><div>Appuyez sur <strong>⌘.</strong> pour arrêter l'application.</div></li></ol>
+<div class="tw" tabindex="0"><table><thead><tr><th>Raccourci</th><th>Action</th></tr></thead><tbody><tr><td>⌘B</td><td>Compiler sans exécuter</td></tr><tr><td>⌘R</td><td>Compiler et exécuter</td></tr><tr><td>⌘.</td><td>Arrêter</td></tr><tr><td>⌥⌘P</td><td>Relancer l'aperçu</td></tr><tr><td>⇧⌘K</td><td>Nettoyer la compilation</td></tr></tbody></table></div>
+<div class="note tip"><strong>Conseil.</strong> L'aperçu du canevas suffit pour ajuster l'apparence. Gardez le simulateur pour tester le comportement complet de l'application.</div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">5</span>Laboratoire : ma carte de visite</h2>
+<p>Créez une application <code>CarteVisite</code> qui présente une personne fictive.</p>
+<ol class="steps"><li><div>Affichez une icône, un nom, un métier et une ville canadienne.</div></li><li><div>Utilisez au moins deux tailles de police différentes.</div></li><li><div>Exécutez l'application sur deux modèles d'iPhone dans le simulateur.</div></li><li><div>Prenez une capture d'écran de chaque simulateur avec <strong>⌘S</strong>.</div></li></ol>
+<p><strong>Critères de réussite :</strong> l'application compile sans erreur, les quatre informations sont visibles et les deux captures sont remises.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">6</span>Vérifiez votre compréhension</h2>
+<details><summary>Quelle est la différence entre l'aperçu et le simulateur?</summary><p>L'aperçu affiche une vue dans Xcode pendant que vous écrivez. Le simulateur exécute l'application entière sur un iPhone virtuel.</p></details>
+<details><summary>Que fait ⌘B, contrairement à ⌘R?</summary><p>⌘B compile seulement, ce qui permet de trouver les erreurs. ⌘R compile, puis exécute l'application.</p></details>
+<details><summary>Quel réglage choisir si votre Mac est équipé d'un processeur Intel?</summary><p>Il faut rester sur Xcode 26.6, puisque Xcode 27 exige une puce Apple.</p></details>
+</section><div class="done e1"><div><strong>Évaluation formative n° 1 (Introduction à Xcode)</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="01" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><span></span><a class="nx" href="02.html"><small>Suivant</small>Premiers pas en Swift</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#installer-xcode">Installer Xcode</a></li><li><a href="#creer-un-premier-projet">Créer un premier projet</a></li><li><a href="#visiter-la-fenetre">Visiter la fenêtre</a></li><li><a href="#executer-l-application">Exécuter l'application</a></li><li><a href="#laboratoire">Laboratoire : ma carte de visite</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premiers pas en Swift – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02" aria-current="page"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e1"><div class="mh e1"><span class="big" aria-hidden="true">2</span><div><p class="crumb">Étape 1, module 2</p><h1>Premiers pas en Swift</h1><p class="lead">Se servir du Playground pour apprendre les types, les variables, les tuples, les optionnels, les conditions et les boucles.</p><ul class="pills"><li>Playground</li><li>Optionnels</li><li>Boucles</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>expérimenter du code dans un Playground;</li><li>choisir entre une constante et une variable;</li><li>convertir une valeur d'un type à un autre;</li><li>manipuler un optionnel sans faire planter le programme;</li><li>écrire des conditions et des boucles.</li></ul>
+</section>
+<section id="le-playground"><h2><span class="n">1</span>Le Playground</h2>
+<div class="notion"><p>Un Playground est un cahier de brouillon pour le code. On écrit une ligne, le résultat apparaît à côté, sans avoir à construire une application.</p></div>
+<ol class="steps"><li><div>Choisissez <strong>File → New → Playground…</strong></div></li><li><div>Sélectionnez <strong>iOS</strong>, puis <strong>Blank</strong>.</div></li><li><div>Nommez le fichier <code>ExplorationSwift</code>.</div></li></ol>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">let</span> ville = <span class="st">"Ottawa"</span>
+<span class="fn">print</span>(<span class="st">"Bienvenue à \(ville)"</span>)</code></pre></div>
+</section>
+<section id="constantes-variables-et-types"><h2><span class="n">2</span>Constantes, variables et types</h2>
+<div class="notion"><p>Une constante est une étiquette collée pour de bon; une variable est une étiquette que l'on peut effacer et réécrire. On commence par <code>let</code> et on passe à <code>var</code> seulement si la valeur doit changer : le compilateur nous protège alors des modifications accidentelles.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">let</span> nom = <span class="st">"Alice Tremblay"</span>      <span class="cm">// String, déduit par Swift</span>
+<span class="kw">let</span> <span class="nm">age</span>: <span class="ty">Int</span> = <span class="nb">28</span>               <span class="cm">// type écrit explicitement</span>
+<span class="kw">let</span> <span class="nm">prix</span>: <span class="ty">Double</span> = <span class="nb">5.49</span>
+<span class="kw">let</span> estOuvert = <span class="nb">true</span>            <span class="cm">// Bool</span>
+
+<span class="kw">var</span> compteur = <span class="nb">0</span>
+compteur += <span class="nb">1</span>
+<span class="fn">print</span>(<span class="st">"\(nom), \(age) ans, compteur : \(compteur)"</span>)</code></pre></div>
+<div class="tw" tabindex="0"><table><thead><tr><th>Type</th><th>Contenu</th><th>Exemple</th></tr></thead><tbody><tr><td><code>Int</code></td><td>Nombre entier</td><td><code>42</code></td></tr><tr><td><code>Double</code></td><td>Nombre décimal</td><td><code>5.49</code></td></tr><tr><td><code>String</code></td><td>Texte</td><td><code>"Montréal"</code></td></tr><tr><td><code>Bool</code></td><td>Vrai ou faux</td><td><code>true</code></td></tr></tbody></table></div>
+<h3>Convertir une valeur</h3>
+<div class="notion"><p>Swift ne mélange jamais deux types en silence. Additionner un entier et un décimal, c'est comme additionner des pommes et des litres : il faut d'abord convertir.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">let</span> quantite = <span class="nb">3</span>
+<span class="kw">let</span> prixUnitaire = <span class="nb">4.99</span>
+<span class="kw">let</span> total = <span class="ty">Double</span>(quantite) * prixUnitaire
+<span class="fn">print</span>(<span class="st">"Total : \(total) $"</span>)
+
+<span class="kw">let</span> saisie = <span class="st">"12"</span>
+<span class="kw">let</span> nombre = <span class="ty">Int</span>(saisie)        <span class="cm">// Int? : la conversion peut échouer</span></code></pre></div>
+<h3>Le moulage de type</h3>
+<div class="notion"><p>Le moulage sert à vérifier la vraie nature d'une valeur dont le type est trop général. Avec <code>as?</code>, Swift répond « peut-être » au lieu de planter.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">let</span> <span class="nm">valeurs</span>: [<span class="ty">Any</span>] = [<span class="st">"Toronto"</span>, <span class="nb">7</span>, <span class="nb">3.14</span>]
+
+<span class="kw">for</span> valeur <span class="kw">in</span> valeurs {
+    <span class="kw">if</span> <span class="kw">let</span> texte = valeur <span class="kw">as</span>? <span class="ty">String</span> {
+        <span class="fn">print</span>(<span class="st">"Texte : \(texte)"</span>)
+    } <span class="kw">else</span> <span class="kw">if</span> <span class="kw">let</span> entier = valeur <span class="kw">as</span>? <span class="ty">Int</span> {
+        <span class="fn">print</span>(<span class="st">"Entier : \(entier)"</span>)
+    } <span class="kw">else</span> {
+        <span class="fn">print</span>(<span class="st">"Autre type : \(valeur)"</span>)
+    }
+}</code></pre></div>
+</section>
+<section id="les-tuples"><h2><span class="n">3</span>Les tuples</h2>
+<div class="notion"><p>Un tuple regroupe quelques valeurs dans un même paquet, sans créer un nouveau type. C'est idéal pour un petit résultat à deux ou trois morceaux.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">let</span> produit = (<span class="nm">nom</span>: <span class="st">"Lait 2 L"</span>, <span class="nm">prix</span>: <span class="nb">5.49</span>)
+<span class="fn">print</span>(<span class="st">"\(produit.nom) coûte \(produit.prix) $"</span>)
+
+<span class="kw">let</span> (article, montant) = produit
+<span class="fn">print</span>(article, montant)</code></pre></div>
+</section>
+<section id="les-optionnels"><h2><span class="n">4</span>Les optionnels</h2>
+<div class="notion"><p>Un optionnel est une boîte qui contient une valeur ou qui est vide. Le point d'interrogation avertit : « regardez dans la boîte avant de vous servir ». C'est ainsi que Swift évite une grande famille de plantages.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">var</span> <span class="nm">courriel</span>: <span class="ty">String</span>? = <span class="nb">nil</span>
+
+<span class="kw">if</span> <span class="kw">let</span> adresse = courriel {
+    <span class="fn">print</span>(<span class="st">"Écrire à \(adresse)"</span>)
+} <span class="kw">else</span> {
+    <span class="fn">print</span>(<span class="st">"Aucun courriel"</span>)
+}
+
+courriel = <span class="st">"bob@mail.ca"</span>
+<span class="kw">let</span> affichage = courriel ?? <span class="st">"non fourni"</span>   <span class="cm">// valeur par défaut</span>
+<span class="kw">let</span> longueur = courriel?.<span class="fn">count</span>             <span class="cm">// chaînage optionnel</span>
+<span class="fn">print</span>(affichage, longueur ?? <span class="nb">0</span>)</code></pre></div>
+<h3>Sortir tôt avec guard</h3>
+<div class="notion"><p><code>guard</code> agit comme un portier : si la condition n'est pas remplie, on sort tout de suite. Le reste de la fonction demeure simple à lire.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">func</span> <span class="fn">saluer</span>(_ <span class="nm">nom</span>: <span class="ty">String</span>?) {
+    <span class="kw">guard</span> <span class="kw">let</span> nom, !nom.<span class="fn">isEmpty</span> <span class="kw">else</span> {
+        <span class="fn">print</span>(<span class="st">"Nom manquant"</span>)
+        <span class="kw">return</span>
+    }
+    <span class="fn">print</span>(<span class="st">"Bonjour, \(nom)!"</span>)
+}
+
+<span class="fn">saluer</span>(<span class="st">"Clara Dubois"</span>)
+<span class="fn">saluer</span>(<span class="nb">nil</span>)</code></pre></div>
+<div class="note warn"><strong>Attention.</strong> Le point d'exclamation (<code>courriel!</code>) force l'ouverture de la boîte. Si elle est vide, l'application s'arrête. Évitez-le.</div>
+</section>
+<section id="conditions"><h2><span class="n">5</span>Conditions</h2>
+<div class="notion"><p>Un <code>switch</code> en Swift doit couvrir tous les cas. Cette exigence semble sévère, mais elle garantit qu'aucune situation n'est oubliée.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">let</span> note = <span class="nb">82</span>
+
+<span class="kw">if</span> note &gt;= <span class="nb">60</span> {
+    <span class="fn">print</span>(<span class="st">"Réussi"</span>)
+} <span class="kw">else</span> {
+    <span class="fn">print</span>(<span class="st">"À reprendre"</span>)
+}
+
+<span class="kw">switch</span> note {
+<span class="kw">case</span> <span class="nb">90</span>...<span class="nb">100</span>: <span class="fn">print</span>(<span class="st">"Excellent"</span>)
+<span class="kw">case</span> <span class="nb">75</span>..&lt;<span class="nb">90</span>:  <span class="fn">print</span>(<span class="st">"Très bien"</span>)
+<span class="kw">case</span> <span class="nb">60</span>..&lt;<span class="nb">75</span>:  <span class="fn">print</span>(<span class="st">"Bien"</span>)
+<span class="kw">default</span>:       <span class="fn">print</span>(<span class="st">"Insuffisant"</span>)
+}</code></pre></div>
+</section>
+<section id="boucles"><h2><span class="n">6</span>Boucles</h2>
+<div class="notion"><p>On choisit la boucle selon la question posée : « pour chaque élément » appelle <code>for</code>, « tant que » appelle <code>while</code>.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">let</span> villes = [<span class="st">"Ottawa"</span>, <span class="st">"Montréal"</span>, <span class="st">"Toronto"</span>, <span class="st">"Vancouver"</span>]
+
+<span class="kw">for</span> ville <span class="kw">in</span> villes {
+    <span class="fn">print</span>(ville)
+}
+
+<span class="kw">for</span> (index, ville) <span class="kw">in</span> villes.<span class="fn">enumerated</span>() {
+    <span class="fn">print</span>(<span class="st">"\(index + 1). \(ville)"</span>)
+}
+
+<span class="kw">var</span> essais = <span class="nb">3</span>
+<span class="kw">while</span> essais &gt; <span class="nb">0</span> {
+    <span class="fn">print</span>(<span class="st">"Il reste \(essais) essais"</span>)
+    essais -= <span class="nb">1</span>
+}</code></pre></div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">7</span>Laboratoire : la facture d'épicerie</h2>
+<p>En équipe, écrivez un Playground qui calcule une facture.</p>
+<ol class="steps"><li><div>Créez un tableau de tuples <code>(nom: String, prix: Double, quantite: Int)</code> avec au moins quatre produits.</div></li><li><div>Parcourez le tableau et affichez le sous-total de chaque ligne.</div></li><li><div>Calculez le total, puis ajoutez la taxe de vente harmonisée de l'Ontario (13 %).</div></li><li><div>Ajoutez un code de rabais optionnel de type <code>String?</code>. S'il vaut <code>"RABAIS10"</code>, retirez 10 %.</div></li><li><div>Utilisez un <code>switch</code> pour afficher un message selon le montant final.</div></li></ol>
+<p><strong>Critères de réussite :</strong> aucun <code>!</code> dans le code, au moins une constante et une variable bien choisies, un résultat exact pour les deux cas (avec et sans rabais).</p>
+<div class="note tip"><strong>Conseil.</strong> Pour simplifier, on applique ici la taxe à tous les produits. En réalité, plusieurs aliments de base ne sont pas taxés.</div>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">8</span>Vérifiez votre compréhension</h2>
+<details><summary>Pourquoi <code>Int("abc")</code> retourne-t-il un optionnel?</summary><p>Parce que la conversion peut échouer. Le texte « abc » n'est pas un nombre : le résultat est alors <code>nil</code>.</p></details>
+<details><summary>Quelle est la différence entre <code>1...5</code> et <code>1..&lt;5</code>?</summary><p><code>1...5</code> inclut 5. <code>1..&lt;5</code> s'arrête à 4.</p></details>
+<details><summary>Que fait l'opérateur <code>??</code>?</summary><p>Il fournit une valeur par défaut lorsque l'optionnel est vide.</p></details>
+</section><div class="done e1"><div><strong>Évaluation formative n° 2 (Introduction au langage Swift)</strong><p>Projets en groupes</p></div><button type="button" class="fini" data-m="02" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="01.html"><small>Précédent</small>Découvrir Xcode</a><a class="nx" href="03.html"><small>Suivant</small>Swift en profondeur</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#le-playground">Le Playground</a></li><li><a href="#constantes-variables-et-types">Constantes, variables et types</a></li><li><a href="#les-tuples">Les tuples</a></li><li><a href="#les-optionnels">Les optionnels</a></li><li><a href="#conditions">Conditions</a></li><li><a href="#boucles">Boucles</a></li><li><a href="#laboratoire">Laboratoire : la facture d'épicerie</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

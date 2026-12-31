@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwiftUI ou Interface Builder – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05" aria-current="page"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e2"><div class="mh e2"><span class="big" aria-hidden="true">5</span><div><p class="crumb">Étape 2, module 5</p><h1>SwiftUI ou Interface Builder</h1><p class="lead">Comparer les forces et les faiblesses des deux approches, explorer un projet Xcode et maîtriser les propriétés des widgets.</p><ul class="pills"><li>UIKit</li><li>Projet Xcode</li><li>Modificateurs</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>choisir entre SwiftUI et Interface Builder selon le projet;</li><li>expliquer le rôle des fichiers d'un projet Xcode;</li><li>ajuster les propriétés importantes d'un texte, d'un champ et d'un bouton.</li></ul>
+</section>
+<section id="le-meme-ecran-deux-approches"><h2><span class="n">1</span>Le même écran, deux approches</h2>
+<div class="notion"><p>Avec UIKit, vous êtes le chef d'orchestre : vous dites à chaque élément quoi faire et quand. Avec SwiftUI, vous écrivez la partition et l'orchestre suit.</p></div>
+<p>Voici un compteur construit avec Interface Builder. Les éléments sont dessinés dans le storyboard, puis reliés au code :</p>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">UIKit</span>
+
+<span class="kw">class</span> <span class="ty">CompteurViewController</span>: <span class="ty">UIViewController</span> {
+    <span class="at">@IBOutlet</span> <span class="kw">weak</span> <span class="kw">var</span> <span class="nm">etiquette</span>: <span class="ty">UILabel</span>!
+    <span class="kw">private</span> <span class="kw">var</span> compte = <span class="nb">0</span>
+
+    <span class="at">@IBAction</span> <span class="kw">func</span> <span class="fn">ajouter</span>(_ <span class="nm">sender</span>: <span class="ty">UIButton</span>) {
+        compte += <span class="nb">1</span>
+        etiquette.<span class="fn">text</span> = <span class="st">"Compteur : \(compte)"</span>
+    }
+}</code></pre></div>
+<div class="notion"><p>Remarquez la ligne qui modifie <code>etiquette.text</code>. Si on l'oublie, l'écran ment. En SwiftUI, cette ligne n'existe pas : le texte dépend de la donnée.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+
+<span class="kw">struct</span> <span class="ty">CompteurView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> compte = <span class="nb">0</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">VStack</span> {
+            <span class="ty">Text</span>(<span class="st">"Compteur : \(compte)"</span>)
+            <span class="ty">Button</span>(<span class="st">"Ajouter"</span>) { compte += <span class="nb">1</span> }
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="forces-et-faiblesses"><h2><span class="n">2</span>Forces et faiblesses</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th>Critère</th><th>SwiftUI</th><th>Interface Builder et UIKit</th></tr></thead><tbody><tr><td>Quantité de code</td><td>Réduite</td><td>Plus importante</td></tr><tr><td>Aperçu en direct</td><td>Oui, dans le canevas</td><td>Partiel, dans le storyboard</td></tr><tr><td>Travail d'équipe avec Git</td><td>Fichiers Swift faciles à fusionner</td><td>Fichiers XML difficiles à fusionner</td></tr><tr><td>Contrôle très fin</td><td>Parfois limité</td><td>Très complet</td></tr><tr><td>Code existant en entreprise</td><td>De plus en plus présent</td><td>Très présent</td></tr><tr><td>Autres plateformes Apple</td><td>Largement partagé</td><td>Surtout iOS et iPadOS</td></tr></tbody></table></div>
+<div class="note tip"><strong>Conseil.</strong> Les deux peuvent cohabiter. <code>UIViewRepresentable</code> place une vue UIKit dans SwiftUI. Vous l'utiliserez au <a href="13.html">module 13</a> avec les cartes.</div>
+</section>
+<section id="anatomie-d-un-projet"><h2><span class="n">3</span>Anatomie d'un projet</h2>
+<div class="notion"><p>Ouvrir un projet, c'est comme entrer dans une cuisine : on travaille plus vite quand on sait dans quel tiroir se trouve chaque chose.</p></div>
+<div class="code"><div class="code-h"><span>Texte</span></div><pre tabindex="0"><code>Epicerie/
+├── EpicerieApp.swift       Point d'entrée (@main)
+├── ContentView.swift       Première vue
+├── Assets.xcassets         Images, couleurs et icône
+└── Epicerie.xcodeproj      Réglages du projet</code></pre></div>
+<div class="tw" tabindex="0"><table><thead><tr><th>Réglage</th><th>Où le trouver</th><th>Utilité</th></tr></thead><tbody><tr><td>Bundle Identifier</td><td>Cible → General</td><td>Identifie l'application de façon unique</td></tr><tr><td>Minimum Deployments</td><td>Cible → General</td><td>Plus ancienne version d'iOS acceptée</td></tr><tr><td>Signing</td><td>Cible → Signing &amp; Capabilities</td><td>Autorise l'installation sur un appareil</td></tr><tr><td>Info</td><td>Cible → Info</td><td>Textes de permission, par exemple la localisation</td></tr></tbody></table></div>
+</section>
+<section id="proprietes-de-text"><h2><span class="n">4</span>Propriétés de Text</h2>
+<div class="notion"><p>Les styles comme <code>.title</code> ou <code>.body</code> s'adaptent à la taille de texte choisie par la personne. Une taille fixe l'ignore. On préfère donc les styles.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="ty">Text</span>(<span class="st">"Pain au levain, fraîchement sorti du four ce matin"</span>)
+    .<span class="fn">font</span>(.<span class="fn">title3</span>)
+    .<span class="fn">bold</span>()
+    .<span class="fn">foregroundStyle</span>(.<span class="fn">brown</span>)
+    .<span class="fn">multilineTextAlignment</span>(.<span class="fn">center</span>)
+    .<span class="fn">lineLimit</span>(<span class="nb">2</span>)
+    .<span class="fn">truncationMode</span>(.<span class="fn">tail</span>)</code></pre></div>
+</section>
+<section id="proprietes-de-textfield"><h2><span class="n">5</span>Propriétés de TextField</h2>
+<div class="notion"><p>Un bon champ prépare le terrain : le bon clavier, le bon remplissage automatique et la bonne action au retour. Chaque détail évite une erreur de saisie.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">ConnexionView</span>: <span class="ty">View</span> {
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> courriel = <span class="st">""</span>
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> motDePasse = <span class="st">""</span>
+    <span class="at">@FocusState</span> <span class="kw">private</span> <span class="kw">var</span> <span class="nm">champActif</span>: <span class="ty">Champ</span>?
+
+    <span class="kw">enum</span> <span class="ty">Champ</span> { <span class="kw">case</span> courriel, motDePasse }
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Form</span> {
+            <span class="ty">TextField</span>(<span class="st">"Courriel"</span>, <span class="nm">text</span>: $courriel)
+                .<span class="fn">keyboardType</span>(.<span class="fn">emailAddress</span>)
+                .<span class="fn">textContentType</span>(.<span class="fn">emailAddress</span>)
+                .<span class="fn">textInputAutocapitalization</span>(.<span class="fn">never</span>)
+                .<span class="fn">autocorrectionDisabled</span>()
+                .<span class="fn">focused</span>($champActif, <span class="nm">equals</span>: .<span class="fn">courriel</span>)
+                .<span class="fn">submitLabel</span>(.<span class="fn">next</span>)
+                .<span class="fn">onSubmit</span> { champActif = .<span class="fn">motDePasse</span> }
+
+            <span class="ty">SecureField</span>(<span class="st">"Mot de passe"</span>, <span class="nm">text</span>: $motDePasse)
+                .<span class="fn">textContentType</span>(.<span class="fn">password</span>)
+                .<span class="fn">focused</span>($champActif, <span class="nm">equals</span>: .<span class="fn">motDePasse</span>)
+                .<span class="fn">submitLabel</span>(.<span class="fn">done</span>)
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="proprietes-de-button"><h2><span class="n">6</span>Propriétés de Button</h2>
+<div class="notion"><p>Le rôle et le style d'un bouton parlent avant même qu'on lise son texte. Une action destructrice doit se voir au premier coup d'œil.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="ty">VStack</span>(<span class="nm">spacing</span>: <span class="nb">12</span>) {
+    <span class="ty">Button</span>(<span class="st">"Enregistrer"</span>) { <span class="fn">print</span>(<span class="st">"Enregistré"</span>) }
+        .<span class="fn">buttonStyle</span>(.<span class="fn">borderedProminent</span>)
+        .<span class="fn">controlSize</span>(.<span class="fn">large</span>)
+
+    <span class="ty">Button</span>(<span class="st">"Annuler"</span>, <span class="nm">role</span>: .<span class="fn">cancel</span>) { <span class="fn">print</span>(<span class="st">"Annulé"</span>) }
+        .<span class="fn">buttonStyle</span>(.<span class="fn">bordered</span>)
+
+    <span class="ty">Button</span>(<span class="nm">role</span>: .<span class="fn">destructive</span>) {
+        <span class="fn">print</span>(<span class="st">"Supprimé"</span>)
+    } <span class="nm">label</span>: {
+        <span class="ty">Label</span>(<span class="st">"Supprimer"</span>, <span class="nm">systemImage</span>: <span class="st">"trash"</span>)
+    }
+}</code></pre></div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">7</span>Laboratoire : un écran, deux versions</h2>
+<ol class="steps"><li><div>Créez un projet avec l'interface <strong>Storyboard</strong> et reproduisez le compteur UIKit.</div></li><li><div>Créez un second projet avec <strong>SwiftUI</strong> et le même compteur.</div></li><li><div>Ajoutez aux deux versions un bouton « Remettre à zéro », désactivé quand le compteur vaut 0.</div></li><li><div>Notez le nombre de lignes de code et le temps consacré à chaque version.</div></li><li><div>Rédigez un paragraphe : laquelle choisiriez-vous pour un nouveau projet, et pourquoi?</div></li></ol>
+<p><strong>Critères de réussite :</strong> les deux versions se comportent de façon identique et votre choix s'appuie sur au moins trois critères du tableau.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">8</span>Vérifiez votre compréhension</h2>
+<details><summary>Pourquoi les storyboards compliquent-ils le travail d'équipe?</summary><p>Ils sont enregistrés en XML généré par Xcode. Quand deux personnes modifient le même écran, les conflits Git sont difficiles à résoudre.</p></details>
+<details><summary>À quoi sert <code>@FocusState</code>?</summary><p>À savoir quel champ est actif et à déplacer le curseur par programmation.</p></details>
+<details><summary>Où ajoute-t-on l'icône de l'application?</summary><p>Dans <code>Assets.xcassets</code>, sous <code>AppIcon</code>.</p></details>
+</section><div class="done e2"><div><strong>Évaluation formative n° 1 : SwiftUI versus Interface Builder</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="05" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="04.html"><small>Précédent</small>Première interface graphique</a><a class="nx" href="06.html"><small>Suivant</small>Scènes et mises en page</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#le-meme-ecran-deux-approches">Le même écran, deux approches</a></li><li><a href="#forces-et-faiblesses">Forces et faiblesses</a></li><li><a href="#anatomie-d-un-projet">Anatomie d'un projet</a></li><li><a href="#proprietes-de-text">Propriétés de Text</a></li><li><a href="#proprietes-de-textfield">Propriétés de TextField</a></li><li><a href="#proprietes-de-button">Propriétés de Button</a></li><li><a href="#laboratoire">Laboratoire : un écran, deux versions</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

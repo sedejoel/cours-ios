@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conserver les données avec SwiftData – Cours iOS</title>
+<meta name="description" content="Notes de cours, laboratoires et gabarits : Développement d&#x27;applications mobiles pour iOS.">
+<link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+<button class="menu" type="button" aria-expanded="false" aria-controls="menu">Modules</button>
+<a class="brand" href="../index.html"><img src="../assets/icone.svg" alt="" width="30" height="30"><span>Cours iOS</span></a>
+<nav aria-label="Principale"><a href="../laboratoires.html">Laboratoires</a><a href="../evaluations.html">Évaluations</a><a href="../gabarits.html">Gabarits</a></nav>
+<div class="search"><input type="search" placeholder="Rechercher" aria-label="Rechercher dans le cours" autocomplete="off"><div class="res" hidden></div></div>
+<button class="theme" type="button">Mode clair</button>
+</header>
+<div class="shell">
+<aside id="menu"><nav aria-label="Modules"><div class="grp e1"><p>Étape 1</p><ul><li><a href="../modules/01.html" data-m="01"><span class="ic">1</span>Découvrir Xcode</a></li><li><a href="../modules/02.html" data-m="02"><span class="ic">2</span>Premiers pas en Swift</a></li><li><a href="../modules/03.html" data-m="03"><span class="ic">3</span>Swift en profondeur</a></li><li><a href="../modules/04.html" data-m="04"><span class="ic">4</span>Première interface graphique</a></li></ul></div><div class="grp e2"><p>Étape 2</p><ul><li><a href="../modules/05.html" data-m="05"><span class="ic">5</span>SwiftUI ou Interface Builder</a></li><li><a href="../modules/06.html" data-m="06"><span class="ic">6</span>Scènes et mises en page</a></li><li><a href="../modules/07.html" data-m="07"><span class="ic">7</span>Les listes</a></li><li><a href="../modules/08.html" data-m="08"><span class="ic">8</span>Applications à plusieurs scènes</a></li><li><a href="../modules/09.html" data-m="09"><span class="ic">9</span>Les gestes</a></li></ul></div><div class="grp e3"><p>Étape 3</p><ul><li><a href="../modules/10.html" data-m="10"><span class="ic">10</span>Animer l'interface</a></li><li><a href="../modules/11.html" data-m="11"><span class="ic">11</span>Dessiner des objets graphiques</a></li><li><a href="../modules/12.html" data-m="12" aria-current="page"><span class="ic">12</span>Conserver les données avec SwiftData</a></li><li><a href="../modules/13.html" data-m="13"><span class="ic">13</span>Cartes et géolocalisation</a></li></ul></div></nav></aside>
+<main id="contenu"><article class="e3"><div class="mh e3"><span class="big" aria-hidden="true">12</span><div><p class="crumb">Étape 3, module 12</p><h1>Conserver les données avec SwiftData</h1><p class="lead">Enregistrer des objets sur l'appareil, les interroger, les modifier et relier des entités entre elles.</p><ul class="pills"><li>@Model</li><li>@Query</li><li>Relations</li></ul></div></div><section id="objectifs"><h2><span class="n">0</span>Objectifs</h2>
+<p>À la fin de ce module, vous saurez :</p>
+<ul><li>décrire une entité avec <code>@Model</code>;</li><li>ajouter, lire, modifier et supprimer des données;</li><li>trier et filtrer une requête;</li><li>relier deux entités;</li><li>expliquer le rôle de SQLite.</li></ul>
+</section>
+<section id="pourquoi-la-persistance"><h2><span class="n">1</span>Pourquoi la persistance</h2>
+<div class="notion"><p>Une variable <code>@State</code> est écrite sur un tableau blanc : elle s'efface à la fermeture de l'application. SwiftData l'écrit plutôt dans un registre conservé sur l'appareil.</p></div>
+<div class="tw" tabindex="0"><table><thead><tr><th>Élément</th><th>Rôle</th><th>Image mentale</th></tr></thead><tbody><tr><td><code>@Model</code></td><td>Décrit une entité</td><td>Le formulaire vierge</td></tr><tr><td><code>ModelContainer</code></td><td>Gère le fichier de stockage</td><td>Le classeur</td></tr><tr><td><code>ModelContext</code></td><td>Suit les objets et leurs changements</td><td>Le bureau de travail</td></tr><tr><td><code>@Query</code></td><td>Lit les données et suit les mises à jour</td><td>L'assistant qui sort les dossiers</td></tr></tbody></table></div>
+</section>
+<section id="definir-une-entite"><h2><span class="n">2</span>Définir une entité</h2>
+<div class="notion"><p>Avec <code>@Model</code>, une classe ordinaire devient un objet géré : SwiftData surveille chacune de ses propriétés et sait quand il faut enregistrer.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">Foundation</span>
+<span class="kw">import</span> <span class="ty">SwiftData</span>
+
+<span class="at">@Model</span>
+<span class="kw">final</span> <span class="kw">class</span> <span class="ty">Tache</span> {
+    <span class="kw">var</span> <span class="nm">titre</span>: <span class="ty">String</span>
+    <span class="kw">var</span> <span class="nm">terminee</span>: <span class="ty">Bool</span>
+    <span class="kw">var</span> <span class="nm">creeLe</span>: <span class="ty">Date</span>
+
+    <span class="kw">init</span>(<span class="nm">titre</span>: <span class="ty">String</span>, <span class="nm">terminee</span>: <span class="ty">Bool</span> = <span class="nb">false</span>, <span class="nm">creeLe</span>: <span class="ty">Date</span> = .<span class="fn">now</span>) {
+        <span class="kw">self</span>.<span class="fn">titre</span> = titre
+        <span class="kw">self</span>.<span class="fn">terminee</span> = terminee
+        <span class="kw">self</span>.<span class="fn">creeLe</span> = creeLe
+    }
+}</code></pre></div>
+</section>
+<section id="brancher-le-conteneur"><h2><span class="n">3</span>Brancher le conteneur</h2>
+<div class="notion"><p>Le conteneur se branche une seule fois, à la racine. Toutes les vues de l'application y ont ensuite accès, comme à l'électricité d'une maison.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">import</span> <span class="ty">SwiftUI</span>
+<span class="kw">import</span> <span class="ty">SwiftData</span>
+
+<span class="at">@main</span>
+<span class="kw">struct</span> <span class="ty">TachesApp</span>: <span class="ty">App</span> {
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">Scene</span> {
+        <span class="ty">WindowGroup</span> {
+            <span class="ty">ListeTaches</span>()
+        }
+        .<span class="fn">modelContainer</span>(<span class="kw">for</span>: <span class="ty">Tache</span>.<span class="fn">self</span>)
+    }
+}</code></pre></div>
+</section>
+<section id="lire-ajouter-et-supprimer"><h2><span class="n">4</span>Lire, ajouter et supprimer</h2>
+<div class="notion"><p><code>@Query</code> lit les données et tient la liste à jour sans aide. On insère ou on supprime dans le contexte, et l'écran suit, exactement comme avec <code>@State</code>.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">ListeTaches</span>: <span class="ty">View</span> {
+    <span class="at">@Environment</span>(\.<span class="fn">modelContext</span>) <span class="kw">private</span> <span class="kw">var</span> contexte
+    <span class="at">@Query</span>(<span class="nm">sort</span>: \<span class="ty">Tache</span>.<span class="fn">creeLe</span>, <span class="nm">order</span>: .<span class="fn">reverse</span>) <span class="kw">private</span> <span class="kw">var</span> <span class="nm">taches</span>: [<span class="ty">Tache</span>]
+    <span class="at">@State</span> <span class="kw">private</span> <span class="kw">var</span> titre = <span class="st">""</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">NavigationStack</span> {
+            <span class="ty">List</span> {
+                <span class="ty">HStack</span> {
+                    <span class="ty">TextField</span>(<span class="st">"Nouvelle tâche"</span>, <span class="nm">text</span>: $titre)
+                    <span class="ty">Button</span>(<span class="st">"Ajouter"</span>, <span class="nm">action</span>: ajouter)
+                        .<span class="fn">disabled</span>(titre.<span class="fn">isEmpty</span>)
+                }
+                <span class="ty">ForEach</span>(taches) { tache <span class="kw">in</span>
+                    <span class="ty">RangeeTache</span>(<span class="nm">tache</span>: tache)
+                }
+                .<span class="fn">onDelete</span>(<span class="nm">perform</span>: supprimer)
+            }
+            .<span class="fn">navigationTitle</span>(<span class="st">"Tâches"</span>)
+        }
+    }
+
+    <span class="kw">private</span> <span class="kw">func</span> <span class="fn">ajouter</span>() {
+        contexte.<span class="fn">insert</span>(<span class="ty">Tache</span>(<span class="nm">titre</span>: titre))
+        titre = <span class="st">""</span>
+    }
+
+    <span class="kw">private</span> <span class="kw">func</span> <span class="fn">supprimer</span>(_ <span class="nm">positions</span>: <span class="ty">IndexSet</span>) {
+        <span class="kw">for</span> position <span class="kw">in</span> positions {
+            contexte.<span class="fn">delete</span>(taches[position])
+        }
+    }
+}</code></pre></div>
+<h3>Modifier un objet</h3>
+<div class="notion"><p>Pour modifier, on change simplement la propriété. <code>@Bindable</code> crée les liaisons dont les champs et les interrupteurs ont besoin.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">RangeeTache</span>: <span class="ty">View</span> {
+    <span class="at">@Bindable</span> <span class="kw">var</span> <span class="nm">tache</span>: <span class="ty">Tache</span>
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Toggle</span>(tache.<span class="fn">titre</span>, <span class="nm">isOn</span>: $tache.<span class="fn">terminee</span>)
+            .<span class="fn">strikethrough</span>(tache.<span class="fn">terminee</span>)
+    }
+}</code></pre></div>
+<div class="note tip"><strong>Conseil.</strong> SwiftData enregistre automatiquement au bon moment. Appelez <code>try contexte.save()</code> seulement si l'écriture doit être immédiate.</div>
+</section>
+<section id="filtrer-une-requete"><h2><span class="n">5</span>Filtrer une requête</h2>
+<div class="notion"><p>Mieux vaut demander au classeur seulement les dossiers utiles que de tout sortir pour trier ensuite. <code>#Predicate</code> exprime ce filtre, et le compilateur vérifie les noms des propriétés.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">TachesEnCours</span>: <span class="ty">View</span> {
+    <span class="at">@Query</span>(
+        <span class="nm">filter</span>: <span class="at">#Predicate</span>&lt;<span class="ty">Tache</span>&gt; { $<span class="nb">0</span>.<span class="fn">terminee</span> == <span class="nb">false</span> },
+        <span class="nm">sort</span>: \<span class="ty">Tache</span>.<span class="fn">titre</span>
+    )
+    <span class="kw">private</span> <span class="kw">var</span> <span class="nm">taches</span>: [<span class="ty">Tache</span>]
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">List</span>(taches) { tache <span class="kw">in</span>
+            <span class="ty">Text</span>(tache.<span class="fn">titre</span>)
+        }
+    }
+}</code></pre></div>
+</section>
+<section id="relier-des-entites"><h2><span class="n">6</span>Relier des entités</h2>
+<div class="notion"><p>Un projet possède plusieurs étapes, et chaque étape appartient à un seul projet. La règle de suppression répond à une question simple : que deviennent les étapes si le projet disparaît?</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="at">@Model</span>
+<span class="kw">final</span> <span class="kw">class</span> <span class="ty">Projet</span> {
+    <span class="kw">var</span> <span class="nm">nom</span>: <span class="ty">String</span>
+
+    <span class="at">@Relationship</span>(<span class="nm">deleteRule</span>: .<span class="fn">cascade</span>, <span class="nm">inverse</span>: \<span class="ty">Etape</span>.<span class="fn">projet</span>)
+    <span class="kw">var</span> <span class="nm">etapes</span>: [<span class="ty">Etape</span>] = []
+
+    <span class="kw">init</span>(<span class="nm">nom</span>: <span class="ty">String</span>) {
+        <span class="kw">self</span>.<span class="fn">nom</span> = nom
+    }
+}
+
+<span class="at">@Model</span>
+<span class="kw">final</span> <span class="kw">class</span> <span class="ty">Etape</span> {
+    <span class="kw">var</span> <span class="nm">titre</span>: <span class="ty">String</span>
+    <span class="kw">var</span> <span class="nm">projet</span>: <span class="ty">Projet</span>?
+
+    <span class="kw">init</span>(<span class="nm">titre</span>: <span class="ty">String</span>, <span class="nm">projet</span>: <span class="ty">Projet</span>? = <span class="nb">nil</span>) {
+        <span class="kw">self</span>.<span class="fn">titre</span> = titre
+        <span class="kw">self</span>.<span class="fn">projet</span> = projet
+    }
+}</code></pre></div>
+<div class="tw" tabindex="0"><table><thead><tr><th>Règle</th><th>Effet sur les étapes</th></tr></thead><tbody><tr><td><code>.cascade</code></td><td>Elles sont supprimées avec le projet</td></tr><tr><td><code>.nullify</code></td><td>Elles restent, sans projet (règle par défaut)</td></tr><tr><td><code>.deny</code></td><td>La suppression du projet est refusée s'il reste des étapes</td></tr></tbody></table></div>
+</section>
+<section id="et-sqlite-dans-tout-ca"><h2><span class="n">7</span>Et SQLite dans tout ça?</h2>
+<div class="notion"><p>SwiftData est le guichet, SQLite est la voûte. Vous parlez au guichet en Swift, et il s'occupe de ranger le tout dans une base de données SQLite.</p></div>
+<p>SQLite n'est pas un serveur : c'est une bibliothèque qui lit et écrit un simple fichier, dans l'espace privé de l'application. Pour connaître son emplacement dans le simulateur :</p>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="kw">struct</span> <span class="ty">EmplacementView</span>: <span class="ty">View</span> {
+    <span class="at">@Environment</span>(\.<span class="fn">modelContext</span>) <span class="kw">private</span> <span class="kw">var</span> contexte
+
+    <span class="kw">var</span> <span class="nm">body</span>: <span class="kw">some</span> <span class="ty">View</span> {
+        <span class="ty">Button</span>(<span class="st">"Afficher l'emplacement"</span>) {
+            <span class="kw">if</span> <span class="kw">let</span> url = contexte.<span class="fn">container</span>.<span class="fn">configurations</span>.<span class="fn">first</span>?.<span class="fn">url</span> {
+                <span class="fn">print</span>(url.<span class="fn">path</span>(<span class="nm">percentEncoded</span>: <span class="nb">false</span>))
+            }
+        }
+    }
+}</code></pre></div>
+<div class="note warn"><strong>Attention.</strong> Ouvrez ce fichier en lecture seule, pour l'observer. Une modification directe peut rendre la base illisible pour SwiftData.</div>
+</section>
+<section id="des-apercus-sans-danger"><h2><span class="n">8</span>Des aperçus sans danger</h2>
+<div class="notion"><p>Un conteneur en mémoire est un décor de théâtre : il a l'air vrai, mais tout disparaît à la fin. L'aperçu ne touche donc jamais aux vraies données.</p></div>
+<div class="code"><div class="code-h"><span>Swift</span><button class="copy" type="button">Copier</button></div><pre tabindex="0"><code><span class="at">#Preview</span> {
+    <span class="ty">ListeTaches</span>()
+        .<span class="fn">modelContainer</span>(<span class="kw">for</span>: <span class="ty">Tache</span>.<span class="fn">self</span>, <span class="nm">inMemory</span>: <span class="nb">true</span>)
+}</code></pre></div>
+</section>
+<section id="laboratoire" class=labo><h2><span class="n">9</span>Laboratoire : le carnet de dépenses</h2>
+<ol class="steps"><li><div>Créez deux entités : <code>Categorie</code> (nom) et <code>Depense</code> (description, montant, date), reliées entre elles.</div></li><li><div>Permettez d'ajouter, de modifier et de supprimer une dépense.</div></li><li><div>Affichez le total par catégorie, en dollars canadiens.</div></li><li><div>Filtrez les dépenses du mois courant.</div></li><li><div>Fermez complètement l'application, puis rouvrez-la pour vérifier que tout est encore là.</div></li><li><div>Justifiez par écrit la règle de suppression choisie.</div></li></ol>
+<p><strong>Critères de réussite :</strong> les données survivent à la fermeture, les totaux sont exacts après une modification et la suppression d'une catégorie suit la règle annoncée.</p>
+</section>
+<section id="verifiez-votre-comprehension"><h2><span class="n">10</span>Vérifiez votre compréhension</h2>
+<details><summary>Pourquoi une entité <code>@Model</code> est-elle une classe et non une structure?</summary><p>Parce que toutes les vues doivent partager le même objet, afin que SwiftData suive ses changements.</p></details>
+<details><summary>Que se passe-t-il avec <code>.cascade</code> lorsqu'on supprime le projet?</summary><p>Toutes ses étapes sont supprimées en même temps.</p></details>
+<details><summary>SQLite fonctionne-t-il comme un serveur?</summary><p>Non. C'est une bibliothèque intégrée qui travaille directement sur un fichier local.</p></details>
+</section><div class="done e3"><div><strong>Évaluation formative n° 3 : Persistance de données avec Swift Data</strong><p>Projets individuels</p></div><button type="button" class="fini" data-m="12" aria-pressed="false">Marquer comme terminé</button></div></article><nav class="pn" aria-label="Module précédent et suivant"><a href="11.html"><small>Précédent</small>Dessiner des objets graphiques</a><a class="nx" href="13.html"><small>Suivant</small>Cartes et géolocalisation</a></nav>
+<footer><p>Développement d'applications mobiles pour iOS<br>Joël Henri Sede, hiver 2027</p></footer></main>
+<aside class="toc"><p>Dans ce module</p><ul><li><a href="#objectifs">Objectifs</a></li><li><a href="#pourquoi-la-persistance">Pourquoi la persistance</a></li><li><a href="#definir-une-entite">Définir une entité</a></li><li><a href="#brancher-le-conteneur">Brancher le conteneur</a></li><li><a href="#lire-ajouter-et-supprimer">Lire, ajouter et supprimer</a></li><li><a href="#filtrer-une-requete">Filtrer une requête</a></li><li><a href="#relier-des-entites">Relier des entités</a></li><li><a href="#et-sqlite-dans-tout-ca">Et SQLite dans tout ça?</a></li><li><a href="#des-apercus-sans-danger">Des aperçus sans danger</a></li><li><a href="#laboratoire">Laboratoire : le carnet de dépenses</a></li><li><a href="#verifiez-votre-comprehension">Vérifiez votre compréhension</a></li></ul></aside>
+</div>
+<script src="../assets/recherche.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
